@@ -16,9 +16,7 @@ class BootReceiver : BroadcastReceiver() {
         val prefs = GuardianApp.instance.prefs
         if (!prefs.setupComplete) return
         ProtectionController.resumeIfNeeded(context)
-        if (!prefs.webFilterEnabled || prefs.isTemporarilyPaused()) return
-        // VPN still requires user consent dialog on some OEMs after reboot;
-        // attempt restart — Parent Panel can re-authorize if needed.
+        if (!prefs.webFilterEnabled || prefs.isTemporarilyPaused() || !prefs.useDnsVpn) return
         try {
             if (FilterVpnService.prepareIntent(context) == null) {
                 FilterVpnService.start(context)

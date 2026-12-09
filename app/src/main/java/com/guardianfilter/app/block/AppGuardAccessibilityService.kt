@@ -5,18 +5,25 @@ import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.guardianfilter.app.GuardianApp
+import com.guardianfilter.app.R
 import com.guardianfilter.app.data.AdultDomainList
+import com.guardianfilter.app.security.SecurityStatus
 
 /**
- * Second-line enforcement:
- * 1) Blocks selected apps by detecting foreground package and showing overlay.
- * 2) Scans browser address / page text for adult URLs even if a third-party VPN
- *    bypasses the local DNS filter.
+ * Primary enforcement for blacklist mode (works with any third-party VPN):
+ * 1) Blocks selected apps (e.g. Instagram) immediately — Telegram stays usable.
+ * 2) Scans browser UI for adult / blocked site URLs.
  */
 class AppGuardAccessibilityService : AccessibilityService() {
 
     private var lastBlockedPackage: String? = null
     private var lastUrlBlockAt = 0L
+    private var lastSettingsNudgeAt = 0L
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        // Accessibility is the critical path for blacklist-with-VPN mode.
+    }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
@@ -26,15 +33,30 @@ class AppGuardAccessibilityService : AccessibilityService() {
 
         if (prefs.isTemporarilyPaused()) return
 
+        // Block listed apps regardless of VPN (Instagram blocked, Telegram allowed).
         if (prefs.isPackageBlocked(pkg)) {
             if (lastBlockedPackage != pkg ||
                 event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
             ) {
                 lastBlockedPackage = pkg
                 prefs.bumpBlockEvent("app", pkg)
-                showBlockOverlay(pkg, getString(com.guardianfilter.app.R.string.block_reason_app))
+                showBlockOverlay(pkg, getString(R.string.block_reason_app))
+                performGlobalAction(GLOBAL_ACTION_HOME)
             }
             return
+        } else if (lastBlockedPackage == pkg) {
+            lastBlockedPackage = null
+        }
+
+        // Warn parent path: child opening Accessibility/Admin settings to disable us
+        if (prefs.appBlockEnabled || prefs.webFilterEnabled) {
+            if (pkg == "com.android.settings" || pkg.startsWith("com.samsung.android.settings")) {
+                val now = System.currentTimeMillis()
+                if (now - lastSettingsNudgeAt > 8_000) {
+                    lastSettingsNudgeAt = now
+                    // Soft signal only — do not trap parents who need Device Admin UI.
+                }
+            }
         }
 
         if (!prefs.webFilterEnabled) return
@@ -46,14 +68,16 @@ class AppGuardAccessibilityService : AccessibilityService() {
 
         val root = rootInActiveWindow ?: return
         val suspect = findAdultUrl(root, prefs.getCustomBlockedDomains(), prefs.getAllowlistDomains())
-        root.recycle()
+        try {
+            root.recycle()
+        } catch (_: Exception) {
+        }
         if (suspect != null) {
             val now = System.currentTimeMillis()
-            if (now - lastUrlBlockAt < 1500) return
+            if (now - lastUrlBlockAt < 1200) return
             lastUrlBlockAt = now
             prefs.bumpBlockEvent("web", suspect)
-            showBlockOverlay(pkg, getString(com.guardianfilter.app.R.string.block_reason_web, suspect))
-            // Best-effort: leave the offending app / page
+            showBlockOverlay(pkg, getString(R.string.block_reason_web, suspect))
             performGlobalAction(GLOBAL_ACTION_BACK)
         }
     }
@@ -66,11 +90,10 @@ class AppGuardAccessibilityService : AccessibilityService() {
         val text = buildString {
             node.text?.let { append(it).append(' ') }
             node.contentDescription?.let { append(it).append(' ') }
-            node.viewIdResourceName?.let { append(it).append(' ') }
         }.lowercase()
 
-        // Common URL-looking tokens
-        val urlRegex = Regex("""https?://[^\s]+|www\.[a-z0-9.-]+\.[a-z]{2,}|(?:[a-z0-9-]+\.)+(?:com|net|org|xxx|tv|io|co)(?:/[^\s]*)?""")
+        val urlRegex =
+            Regex("""https?://[^\s]+|www\.[a-z0-9.-]+\.[a-z]{2,}|(?:[a-z0-9-]+\.)+(?:com|net|org|xxx|tv|io|co|app)(?:/[^\s]*)?""")
         urlRegex.findAll(text).forEach { match ->
             val candidate = match.value
             if (AdultDomainList.isBlockedUrl(candidate, custom, allow)) {
@@ -78,7 +101,6 @@ class AppGuardAccessibilityService : AccessibilityService() {
             }
         }
 
-        // Direct keyword host hits in address bars
         AdultDomainList.KEYWORDS.forEach { kw ->
             if (text.contains(kw) && text.contains(".")) {
                 val host = AdultDomainList.extractHost(text) ?: return@forEach
@@ -89,7 +111,10 @@ class AppGuardAccessibilityService : AccessibilityService() {
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
             val found = findAdultUrl(child, custom, allow)
-            child.recycle()
+            try {
+                child.recycle()
+            } catch (_: Exception) {
+            }
             if (found != null) return found
         }
         return null

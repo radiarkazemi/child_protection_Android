@@ -56,8 +56,20 @@ class Prefs(context: Context) {
         }
 
     var vpnLockdownPreferred: Boolean
-        get() = plain.getBoolean(KEY_VPN_LOCKDOWN, true)
+        get() = plain.getBoolean(KEY_VPN_LOCKDOWN, false)
         set(value) = plain.edit().putBoolean(KEY_VPN_LOCKDOWN, value).apply()
+
+    /**
+     * When false (default): blacklist-only mode. Blocks selected apps / adult sites
+     * via Accessibility and does NOT take over the system VPN, so the child's
+     * existing VPN (v2rayNG, etc.) keeps working for allowed apps like Telegram.
+     * When true: optional local DNS VPN (cannot run at the same time as another VPN).
+     */
+    var useDnsVpn: Boolean
+        get() = plain.getBoolean(KEY_USE_DNS_VPN, false)
+        set(value) {
+            plain.edit().putBoolean(KEY_USE_DNS_VPN, value).commit()
+        }
 
     var pauseUntil: Long
         get() = plain.getLong(KEY_PAUSE_UNTIL, 0L)
@@ -225,6 +237,7 @@ class Prefs(context: Context) {
         private const val KEY_WEB_FILTER = "web_filter"
         private const val KEY_APP_BLOCK = "app_block"
         private const val KEY_VPN_LOCKDOWN = "vpn_lockdown"
+        private const val KEY_USE_DNS_VPN = "use_dns_vpn"
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_PIN_SALT = "pin_salt"
         private const val KEY_RECOVERY_HASH = "recovery_hash"

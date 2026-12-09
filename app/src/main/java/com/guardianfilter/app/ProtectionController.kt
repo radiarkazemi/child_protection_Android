@@ -9,11 +9,16 @@ import android.os.Build
 import android.os.SystemClock
 import android.service.quicksettings.TileService
 import com.guardianfilter.app.admin.GuardianDeviceAdminReceiver
+import com.guardianfilter.app.security.GuardWatchService
 import com.guardianfilter.app.tile.GuardianTileService
 import com.guardianfilter.app.vpn.FilterVpnService
 
 /**
  * Single place to turn parental protection on/off and refresh the Quick Settings tile.
+ *
+ * Default mode is blacklist-only (no Guardian VPN), so a third-party VPN can stay
+ * connected: blocked apps (e.g. Instagram) stay blocked; allowed apps (e.g. Telegram)
+ * keep working through that VPN.
  */
 object ProtectionController {
     @Volatile
@@ -38,18 +43,8 @@ object ProtectionController {
             true
         )
         cancelResumeAlarm(context)
-        try {
-            if (FilterVpnService.prepareIntent(context) == null) {
-                FilterVpnService.start(context)
-            } else {
-                context.startActivity(
-                    Intent(context, com.guardianfilter.app.ui.VpnConsentActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                )
-            }
-        } catch (_: Exception) {
-        }
+        GuardWatchService.start(context)
+        applyNetworkFilter(context)
         refreshTile(context)
     }
 
@@ -63,11 +58,11 @@ object ProtectionController {
             prefs.getBlockedPackages(),
             false
         )
+        GuardWatchService.stop(context)
         cancelResumeAlarm(context)
         refreshTile(context)
     }
 
-    /** Pause protection for a duration; auto-resume via alarm. */
     fun pauseForMinutes(context: Context, minutes: Int) {
         val prefs = GuardianApp.instance.prefs
         val until = System.currentTimeMillis() + minutes * 60_000L
@@ -88,6 +83,33 @@ object ProtectionController {
         if (prefs.pauseUntil > 0L && System.currentTimeMillis() >= prefs.pauseUntil) {
             prefs.clearPause()
             turnOn(context)
+        } else if (isProtectionOn(context)) {
+            GuardWatchService.start(context)
+            applyNetworkFilter(context)
+        }
+    }
+
+    /**
+     * Starts optional DNS VPN only when the parent explicitly enables it.
+     * Blacklist mode leaves the system VPN slot free for v2rayNG / sing-box / etc.
+     */
+    fun applyNetworkFilter(context: Context) {
+        val prefs = GuardianApp.instance.prefs
+        if (!prefs.webFilterEnabled || prefs.isTemporarilyPaused() || !prefs.useDnsVpn) {
+            FilterVpnService.stop(context)
+            return
+        }
+        try {
+            if (FilterVpnService.prepareIntent(context) == null) {
+                FilterVpnService.start(context)
+            } else {
+                context.startActivity(
+                    Intent(context, com.guardianfilter.app.ui.VpnConsentActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                )
+            }
+        } catch (_: Exception) {
         }
     }
 

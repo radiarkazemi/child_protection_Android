@@ -60,12 +60,16 @@ You should see `Success`.
 
 ## 6. Turn on protections (required)
 
-In the Parent panel, complete these in order:
+Default mode is **blacklist** (recommended with your own VPN like v2rayNG):
 
-1. **Block adult websites → On**, then tap **Start web filter VPN** and accept the Android VPN consent. Keep this VPN on.
-2. **Open Accessibility settings** → find **Guardian Filter** → enable it. This blocks selected apps and catches adult sites even if another VPN tries to bypass DNS filtering.
-3. **Choose apps to block** → check apps (TikTok, Chrome if you want, etc.) → Save.
-4. **Device protection setup** → **Activate Device Admin** so Guardian Filter appears under Android Settings and is harder to remove casually.
+1. Tap **Turn on protection**.
+2. **Open Accessibility settings** → enable **Guardian Filter** (required so Instagram can be blocked while Telegram still works through your VPN).
+3. **Choose apps to block** → select Instagram (etc.), leave Telegram unchecked → Save.
+4. **View blocked site list** to browse adult domains; add extras under Website filter list.
+5. **Device protection setup** → Activate Device Admin.
+6. Optional: hide the app drawer icon after the Quick Settings tile is added.
+
+Only enable **Guardian DNS VPN** if you are *not* using another VPN — Android allows only one VPN at a time.
 
 ### Optional strongest mode (Device Owner) — no wipe unless you authorize it
 

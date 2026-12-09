@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +19,7 @@ import com.guardianfilter.app.ProtectionController
 import com.guardianfilter.app.R
 import com.guardianfilter.app.admin.GuardianDeviceAdminReceiver
 import com.guardianfilter.app.data.AdultDomainList
+import com.guardianfilter.app.security.SecurityStatus
 import com.guardianfilter.app.util.LauncherHelper
 import com.guardianfilter.app.vpn.FilterVpnService
 import com.google.android.material.button.MaterialButton
@@ -42,7 +44,7 @@ class ParentPanelActivity : AppCompatActivity() {
 
     private val notifPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { /* optional */ }
+    ) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +62,9 @@ class ParentPanelActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnBlockedApps).setOnClickListener {
             startActivity(Intent(this, BlockedAppsActivity::class.java))
         }
+        findViewById<MaterialButton>(R.id.btnSiteList).setOnClickListener {
+            startActivity(Intent(this, SiteListActivity::class.java))
+        }
         findViewById<MaterialButton>(R.id.btnWebFilter).setOnClickListener {
             startActivity(Intent(this, WebFilterActivity::class.java))
         }
@@ -73,6 +78,7 @@ class ParentPanelActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnShowLauncher).setOnClickListener {
             LauncherHelper.showLauncherIcon(this)
             Toast.makeText(this, R.string.launcher_shown, Toast.LENGTH_SHORT).show()
+            refreshSecurity()
         }
         findViewById<MaterialButton>(R.id.btnHideLauncher).setOnClickListener {
             AlertDialog.Builder(this)
@@ -81,6 +87,7 @@ class ParentPanelActivity : AppCompatActivity() {
                 .setPositiveButton(android.R.string.ok) { _, _ ->
                     LauncherHelper.hideLauncherIcon(this)
                     Toast.makeText(this, R.string.launcher_hidden, Toast.LENGTH_SHORT).show()
+                    refreshSecurity()
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()
@@ -106,6 +113,16 @@ class ParentPanelActivity : AppCompatActivity() {
             syncSwitches()
             refreshStatus()
             Toast.makeText(this, R.string.protection_on_toast, Toast.LENGTH_SHORT).show()
+            if (!SecurityStatus.isAccessibilityEnabled(this)) {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.enable_accessibility)
+                    .setMessage(R.string.accessibility_required_msg)
+                    .setPositiveButton(R.string.open_now) { _, _ ->
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
         }
         findViewById<MaterialButton>(R.id.btnPause).setOnClickListener {
             confirmPinThen { showPauseDialog() }
@@ -113,20 +130,48 @@ class ParentPanelActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnChangePin).setOnClickListener { showChangePinDialog() }
         findViewById<MaterialButton>(R.id.btnBlockLog).setOnClickListener { showBlockLog() }
 
+        val prefs = GuardianApp.instance.prefs
+        val dnsSwitch = findViewById<MaterialSwitch>(R.id.switchDnsVpn)
+        dnsSwitch.isChecked = prefs.useDnsVpn
+        findViewById<MaterialButton>(R.id.btnStartVpn).visibility =
+            if (prefs.useDnsVpn) View.VISIBLE else View.GONE
+        dnsSwitch.setOnCheckedChangeListener { _, checked ->
+            if (ignoreSwitchCallbacks) return@setOnCheckedChangeListener
+            // Revert immediately; apply only after PIN succeeds.
+            ignoreSwitchCallbacks = true
+            dnsSwitch.isChecked = !checked
+            ignoreSwitchCallbacks = false
+            confirmPinThen {
+                prefs.useDnsVpn = checked
+                ignoreSwitchCallbacks = true
+                dnsSwitch.isChecked = checked
+                ignoreSwitchCallbacks = false
+                findViewById<MaterialButton>(R.id.btnStartVpn).visibility =
+                    if (checked) View.VISIBLE else View.GONE
+                if (checked) {
+                    ProtectionController.applyNetworkFilter(this)
+                    Toast.makeText(this, R.string.dns_vpn_on_toast, Toast.LENGTH_LONG).show()
+                } else {
+                    FilterVpnService.stop(this)
+                    Toast.makeText(this, R.string.dns_vpn_off_toast, Toast.LENGTH_SHORT).show()
+                }
+                refreshStatus()
+            }
+        }
+
         val webSwitch = findViewById<MaterialSwitch>(R.id.switchWebFilter)
         val appSwitch = findViewById<MaterialSwitch>(R.id.switchAppBlock)
         syncSwitches()
 
         webSwitch.setOnCheckedChangeListener { _, checked ->
             if (ignoreSwitchCallbacks) return@setOnCheckedChangeListener
-            val prefs = GuardianApp.instance.prefs
+            val p = GuardianApp.instance.prefs
             if (!checked) {
-                // Require PIN to disable
                 ignoreSwitchCallbacks = true
                 webSwitch.isChecked = true
                 ignoreSwitchCallbacks = false
                 confirmPinThen {
-                    prefs.webFilterEnabled = false
+                    p.webFilterEnabled = false
                     FilterVpnService.stop(this)
                     ProtectionController.refreshTile(this)
                     syncSwitches()
@@ -134,26 +179,24 @@ class ParentPanelActivity : AppCompatActivity() {
                 }
                 return@setOnCheckedChangeListener
             }
-            prefs.clearPause()
-            prefs.webFilterEnabled = true
-            ensureVpn()
+            p.clearPause()
+            p.webFilterEnabled = true
+            ProtectionController.applyNetworkFilter(this)
             ProtectionController.refreshTile(this)
             refreshStatus()
         }
 
         appSwitch.setOnCheckedChangeListener { _, checked ->
             if (ignoreSwitchCallbacks) return@setOnCheckedChangeListener
-            val prefs = GuardianApp.instance.prefs
+            val p = GuardianApp.instance.prefs
             if (!checked) {
                 ignoreSwitchCallbacks = true
                 appSwitch.isChecked = true
                 ignoreSwitchCallbacks = false
                 confirmPinThen {
-                    prefs.appBlockEnabled = false
+                    p.appBlockEnabled = false
                     GuardianDeviceAdminReceiver.applyPackageSuspensions(
-                        this,
-                        prefs.getBlockedPackages(),
-                        false
+                        this, p.getBlockedPackages(), false
                     )
                     ProtectionController.refreshTile(this)
                     syncSwitches()
@@ -161,12 +204,10 @@ class ParentPanelActivity : AppCompatActivity() {
                 }
                 return@setOnCheckedChangeListener
             }
-            prefs.clearPause()
-            prefs.appBlockEnabled = true
+            p.clearPause()
+            p.appBlockEnabled = true
             GuardianDeviceAdminReceiver.applyPackageSuspensions(
-                this,
-                prefs.getBlockedPackages(),
-                true
+                this, p.getBlockedPackages(), true
             )
             ProtectionController.refreshTile(this)
             refreshStatus()
@@ -180,6 +221,9 @@ class ParentPanelActivity : AppCompatActivity() {
             prefs.webFilterEnabled && !prefs.isTemporarilyPaused()
         findViewById<MaterialSwitch>(R.id.switchAppBlock).isChecked =
             prefs.appBlockEnabled && !prefs.isTemporarilyPaused()
+        findViewById<MaterialSwitch>(R.id.switchDnsVpn).isChecked = prefs.useDnsVpn
+        findViewById<MaterialButton>(R.id.btnStartVpn).visibility =
+            if (prefs.useDnsVpn) View.VISIBLE else View.GONE
         ignoreSwitchCallbacks = false
     }
 
@@ -191,10 +235,13 @@ class ParentPanelActivity : AppCompatActivity() {
     }
 
     private fun ensureVpn() {
+        if (!GuardianApp.instance.prefs.useDnsVpn) {
+            Toast.makeText(this, R.string.dns_vpn_disabled_hint, Toast.LENGTH_LONG).show()
+            return
+        }
         val prepare = FilterVpnService.prepareIntent(this)
-        if (prepare != null) {
-            vpnPermission.launch(prepare)
-        } else {
+        if (prepare != null) vpnPermission.launch(prepare)
+        else {
             FilterVpnService.start(this)
             refreshStatus()
         }
@@ -208,11 +255,8 @@ class ParentPanelActivity : AppCompatActivity() {
             .setView(view)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val pin = pinInput.text?.toString().orEmpty()
-                if (GuardianApp.instance.prefs.verifyPin(pin)) {
-                    action()
-                } else {
-                    Toast.makeText(this, R.string.pin_wrong, Toast.LENGTH_SHORT).show()
-                }
+                if (GuardianApp.instance.prefs.verifyPin(pin)) action()
+                else Toast.makeText(this, R.string.pin_wrong, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -232,11 +276,7 @@ class ParentPanelActivity : AppCompatActivity() {
                 ProtectionController.pauseForMinutes(this, minutes[which])
                 syncSwitches()
                 refreshStatus()
-                Toast.makeText(
-                    this,
-                    getString(R.string.pause_toast, minutes[which]),
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(this, getString(R.string.pause_toast, minutes[which]), Toast.LENGTH_LONG).show()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -270,17 +310,14 @@ class ParentPanelActivity : AppCompatActivity() {
     private fun showBlockLog() {
         val prefs = GuardianApp.instance.prefs
         val lines = prefs.getBlockLog()
-        val text = if (lines.isEmpty()) {
-            getString(R.string.block_log_empty)
-        } else {
-            lines.take(30).joinToString("\n") { line ->
-                val parts = line.split('|')
-                if (parts.size >= 3) {
-                    val whenStr = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-                        .format(Date(parts[0].toLongOrNull() ?: 0L))
-                    "$whenStr · ${parts[1]} · ${parts[2]}"
-                } else line
-            }
+        val text = if (lines.isEmpty()) getString(R.string.block_log_empty)
+        else lines.take(30).joinToString("\n") { line ->
+            val parts = line.split('|')
+            if (parts.size >= 3) {
+                val whenStr = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                    .format(Date(parts[0].toLongOrNull() ?: 0L))
+                "$whenStr · ${parts[1]} · ${parts[2]}"
+            } else line
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.block_log_title)
@@ -290,17 +327,46 @@ class ParentPanelActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun refreshSecurity() {
+        val report = SecurityStatus.evaluate(this)
+        findViewById<TextView>(R.id.securityScore).text =
+            getString(R.string.security_score, report.score, report.maxScore)
+        findViewById<TextView>(R.id.securityDetails).text = buildString {
+            appendLine(mark(report.protectionOn, getString(R.string.sec_protection)))
+            appendLine(mark(report.accessibilityOn, getString(R.string.sec_accessibility)))
+            appendLine(mark(report.deviceAdminOn, getString(R.string.sec_admin)))
+            appendLine(
+                mark(
+                    report.blacklistMode,
+                    getString(R.string.sec_blacklist_mode)
+                )
+            )
+            appendLine(mark(report.launcherHidden, getString(R.string.sec_hidden_icon)))
+            appendLine(mark(report.blockedAppCount > 0, getString(R.string.sec_apps_selected, report.blockedAppCount)))
+        }
+    }
+
+    private fun mark(ok: Boolean, label: String): String =
+        (if (ok) "✓ " else "○ ") + label
+
     private fun refreshStatus() {
+        refreshSecurity()
         val prefs = GuardianApp.instance.prefs
         val admin = GuardianDeviceAdminReceiver.isAdmin(this)
         val owner = GuardianDeviceAdminReceiver.isDeviceOwner(this)
-        val status = findViewById<TextView>(R.id.statusText)
-        status.text = buildString {
+        findViewById<TextView>(R.id.statusText).text = buildString {
             if (prefs.isTemporarilyPaused()) {
                 val leftMin =
                     ((prefs.pauseUntil - System.currentTimeMillis()) / 60000L).coerceAtLeast(0)
                 appendLine(getString(R.string.status_paused, leftMin))
             }
+            appendLine(
+                getString(
+                    R.string.status_mode,
+                    if (prefs.useDnsVpn) getString(R.string.mode_dns_vpn)
+                    else getString(R.string.mode_blacklist)
+                )
+            )
             appendLine(
                 getString(
                     R.string.status_master,

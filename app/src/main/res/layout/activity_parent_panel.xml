@@ -19,23 +19,77 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:text="@string/parent_panel_subtitle"
             android:textAppearance="@style/Text.Guardian.Body" />
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@color/gf_sand"
-            android:padding="12dp"
-            android:text="@string/add_tile_hint"
-            android:textAppearance="@style/Text.Guardian.Body" />
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_panel_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/security_heading"
+                android:textColor="@color/gf_ink"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/securityScore"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/gf_sea"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/securityDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="3dp"
+                android:textAppearance="@style/Text.Guardian.Body" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_panel_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/mode_heading"
+                android:textColor="@color/gf_ink"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/mode_blacklist_explain"
+                android:textAppearance="@style/Text.Guardian.Body" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchDnsVpn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/dns_vpn_switch" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="22dp"
             android:text="@string/protection_toggles"
             android:textColor="@color/gf_ink"
             android:textStyle="bold" />
@@ -91,6 +145,13 @@
             android:text="@string/blocked_apps" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSiteList"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/view_site_list" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnWebFilter"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
@@ -112,12 +173,6 @@
             android:text="@string/change_pin_title" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStartVpn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/start_vpn" />
-
-        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnEnableAccessibility"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
@@ -130,6 +185,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/device_protection" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStartVpn"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/start_vpn"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHideLauncher"

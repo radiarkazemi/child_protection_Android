@@ -87,6 +87,12 @@
             android:theme="@style/Theme.GuardianFilter" />
 
         <activity
+            android:name=".ui.SiteListActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.ParentPanelActivity"
+            android:theme="@style/Theme.GuardianFilter" />
+
+        <activity
             android:name=".ui.DeviceAdminGuideActivity"
             android:exported="false"
             android:parentActivityName=".ui.ParentPanelActivity"
@@ -98,6 +104,15 @@
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:theme="@style/Theme.GuardianFilter.Overlay" />
+
+        <service
+            android:name=".security.GuardWatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="parental_protection_watchdog" />
+        </service>
 
         <service
             android:name=".vpn.FilterVpnService"
