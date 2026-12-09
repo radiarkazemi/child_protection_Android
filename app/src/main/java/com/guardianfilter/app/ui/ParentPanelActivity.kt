@@ -250,9 +250,13 @@ class ParentPanelActivity : AppCompatActivity() {
 
     private fun updateSetupSteps() {
         val accessOn = SecurityStatus.isAccessibilityEnabled(this)
-        findViewById<TextView>(R.id.setupStepsText).text =
-            if (accessOn) getString(R.string.setup_steps_ready)
-            else getString(R.string.setup_steps_body)
+        val steps = findViewById<TextView>(R.id.setupStepsText)
+        if (accessOn) {
+            steps.visibility = View.GONE
+        } else {
+            steps.visibility = View.VISIBLE
+            steps.setText(R.string.setup_steps_body)
+        }
     }
 
     private fun blockYoutubeApp() {
