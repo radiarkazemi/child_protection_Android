@@ -88,18 +88,28 @@ class ParentPanelActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnDeviceAdmin).setOnClickListener {
             startActivity(Intent(this, DeviceAdminGuideActivity::class.java))
         }
+        findViewById<MaterialButton>(R.id.btnAllowRestricted).setOnClickListener {
+            openAppInfoForRestrictedSettings()
+        }
         findViewById<MaterialButton>(R.id.btnEnableAccessibility).setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         findViewById<MaterialButton>(R.id.btnSetupAccessibility).setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.step_open_accessibility)
-                .setMessage(R.string.samsung_accessibility_hint)
-                .setPositiveButton(R.string.open_now) { _, _ ->
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+            if (!SecurityStatus.isAccessibilityEnabled(this)) {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.step_open_accessibility)
+                    .setMessage(R.string.samsung_accessibility_hint)
+                    .setPositiveButton(R.string.open_now) { _, _ ->
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    }
+                    .setNeutralButton(R.string.allow_restricted_settings) { _, _ ->
+                        openAppInfoForRestrictedSettings()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            } else {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
         }
         findViewById<MaterialButton>(R.id.btnBlockYoutubeApp).setOnClickListener {
             blockYoutubeApp()
@@ -251,6 +261,8 @@ class ParentPanelActivity : AppCompatActivity() {
     private fun updateSetupSteps() {
         val accessOn = SecurityStatus.isAccessibilityEnabled(this)
         val steps = findViewById<TextView>(R.id.setupStepsText)
+        findViewById<MaterialButton>(R.id.btnAllowRestricted).visibility =
+            if (accessOn) View.GONE else View.VISIBLE
         if (accessOn) {
             steps.visibility = View.GONE
         } else {
@@ -316,7 +328,10 @@ class ParentPanelActivity : AppCompatActivity() {
             AlertDialog.Builder(this)
                 .setTitle(R.string.enable_accessibility)
                 .setMessage(R.string.accessibility_required_msg)
-                .setPositiveButton(R.string.open_now) { _, _ ->
+                .setPositiveButton(R.string.allow_restricted_settings) { _, _ ->
+                    openAppInfoForRestrictedSettings()
+                }
+                .setNeutralButton(R.string.step_open_accessibility) { _, _ ->
                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                 }
                 .setNegativeButton(android.R.string.cancel, null)
@@ -402,6 +417,15 @@ class ParentPanelActivity : AppCompatActivity() {
             scaleX = 1f
             scaleY = 1f
         }
+    }
+
+    private fun openAppInfoForRestrictedSettings() {
+        startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", packageName, null)
+            }
+        )
+        Toast.makeText(this, R.string.allow_restricted_toast, Toast.LENGTH_LONG).show()
     }
 
     private fun ensureVpn() {

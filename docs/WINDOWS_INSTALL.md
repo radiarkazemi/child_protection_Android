@@ -62,8 +62,15 @@ You should see `Success`.
 
 Default mode is **blacklist** (recommended with your own VPN like v2rayNG):
 
-1. Tap **Turn on protection**.
-2. **Open Accessibility settings** → enable **Guardian Filter** (required so Instagram can be blocked while Telegram still works through your VPN).
+1. Tap the power button until it shows **CONNECTED**.
+2. **Allow Accessibility (required on sideload):**
+   - In the app: tap **Allow restricted settings** → on the App info screen tap **⋮** → **Allow restricted settings**.
+   - Then **Enable Accessibility** → Installed apps → **Guardian Filter** → On.
+   - Or from PC (USB debugging on):
+     ```bat
+     adb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow
+     ```
+     Then enable Guardian Filter under Accessibility.
 3. **Choose apps to block** → select Instagram (etc.), leave Telegram unchecked → Save.
 4. **View blocked site list** to browse adult domains; add extras under Website filter list.
 5. **Device protection setup** → Activate Device Admin.
@@ -97,6 +104,7 @@ adb shell dpm set-device-owner com.guardianfilter.app/.admin.GuardianDeviceAdmin
 ## Troubleshooting (One UI 6.1)
 
 - **VPN keeps stopping:** Disable battery restrictions for Guardian Filter under **Settings → Apps → Guardian Filter → Battery**.
+- **“Controlled by restricted setting” / cannot enable Accessibility:** App info → ⋮ → **Allow restricted settings**, or run `adb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow`.
 - **Accessibility turns off:** Re-enable after major One UI updates; keep “Restricted settings” allowed for the app if Android asks.
 - **Tile missing:** Edit Quick Settings and search for Guardian Filter.
 - **Cannot uninstall:** Disable Device Admin first from the Parent panel / Security settings after PIN authentication path (see recovery doc).

@@ -61,15 +61,17 @@
     <string name="sec_blacklist_mode">Blacklist mode (VPN-friendly)</string>
     <string name="sec_hidden_icon">App icon hidden from drawer</string>
     <string name="sec_apps_selected">Blocked apps selected (%1$d)</string>
-    <string name="accessibility_required_msg">Settings → Apps → Guardian Filter → ⋮ → Allow restricted settings, then enable Accessibility.</string>
+    <string name="accessibility_required_msg">Tap Allow restricted settings → ⋮ menu → Allow restricted settings. Then enable Accessibility.</string>
+    <string name="allow_restricted_settings">1. Allow restricted settings</string>
+    <string name="allow_restricted_toast">Tap ⋮ (top right) → Allow restricted settings</string>
     <string name="open_now">Open settings</string>
     <string name="watch_ok">Blacklist protection is active</string>
     <string name="watch_access_title">Guardian Filter needs Accessibility</string>
     <string name="watch_access_body">Someone turned Accessibility off. Open the tile, enter PIN, and re-enable it.</string>
     <string name="setup_steps_heading">Turn it on</string>
-    <string name="setup_steps_body">App info → ⋮ → Allow restricted settings → then enable Accessibility.</string>
+    <string name="setup_steps_body">Do step 1 first (⋮ → Allow restricted settings), then step 2.</string>
     <string name="setup_steps_ready">Accessibility is on.</string>
-    <string name="step_open_accessibility">Enable Accessibility</string>
+    <string name="step_open_accessibility">2. Enable Accessibility</string>
     <string name="youtube_heading">YouTube</string>
     <string name="youtube_explain">YouTube is not an adult website by itself. You can filter adult/age-restricted videos inside YouTube, or block the YouTube app completely.</string>
     <string name="youtube_adult_switch">Filter adult / age-restricted YouTube content</string>
@@ -78,7 +80,7 @@
     <string name="youtube_blocked_toast">YouTube app added to the block list</string>
     <string name="youtube_missing_toast">YouTube is not installed on this phone</string>
     <string name="block_reason_youtube">Adult or age-restricted YouTube content was blocked</string>
-    <string name="samsung_accessibility_hint">Settings → Apps → Guardian Filter → ⋮ → Allow restricted settings.\nThen Accessibility → Installed apps → Guardian Filter → On.</string>
+    <string name="samsung_accessibility_hint">1) App info → tap ⋮ → Allow restricted settings.\n2) Accessibility → Installed apps → Guardian Filter → On.\n\nPC fix: adb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow</string>
     <string name="add_tile_hint">Add the tile: swipe down twice → pencil (Edit) → find Guardian Filter → drag it into the grid next to Wi‑Fi / Mobile data.</string>
 
     <string name="channel_filter">Web filter</string>
