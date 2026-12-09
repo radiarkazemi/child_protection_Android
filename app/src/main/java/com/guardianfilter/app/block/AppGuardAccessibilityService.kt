@@ -34,7 +34,8 @@ class AppGuardAccessibilityService : AccessibilityService() {
             ) {
                 lastBlockedPackage = pkg
                 prefs.bumpBlockEvent("app", pkg)
-                showBlockOverlay(pkg, getString(R.string.block_reason_app))
+                // App block: leave the app. Overlay stays generic (no package/URL shown).
+                showBlockOverlay()
                 performGlobalAction(GLOBAL_ACTION_HOME)
             }
             return
@@ -58,20 +59,20 @@ class AppGuardAccessibilityService : AccessibilityService() {
             // Adult tube / cam sites first (not YouTube).
             val marker = AdultDomainList.findAdultMarkerInText(screen, custom, allow)
             if (marker != null) {
-                blockWeb(pkg, marker)
+                leaveAdultPageSilently(marker)
                 return
             }
 
             val urlHit = findAdultUrlInText(screen, custom, allow)
             if (urlHit != null) {
-                blockWeb(pkg, urlHit)
+                leaveAdultPageSilently(urlHit)
                 return
             }
 
             // Optional YouTube-app-only heuristic (disabled by default).
             if (prefs.youtubeAdultFilter && YoutubeAdultFilter.isYoutubePackage(pkg)) {
                 if (YoutubeAdultFilter.looksLikeAdultContent(screen)) {
-                    blockWeb(pkg, "youtube-adult", R.string.block_reason_youtube)
+                    leaveAdultPageSilently("youtube-adult")
                 }
             }
         } finally {
@@ -82,22 +83,18 @@ class AppGuardAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun blockWeb(pkg: String, host: String, reasonRes: Int = R.string.block_reason_web) {
+    /**
+     * Leave the adult page without showing any block UI.
+     * Child stays in the browser on the previous page and never sees the blocked address.
+     * Parent-only block log still records the host (behind PIN).
+     */
+    private fun leaveAdultPageSilently(host: String) {
         val now = System.currentTimeMillis()
         if (now - lastUrlBlockAt < 900) return
         lastUrlBlockAt = now
-        prefsBump(host)
-        val reason = if (reasonRes == R.string.block_reason_web) {
-            getString(R.string.block_reason_web, host)
-        } else {
-            getString(reasonRes)
-        }
-        showBlockOverlay(pkg, reason)
-        performGlobalAction(GLOBAL_ACTION_BACK)
-    }
-
-    private fun prefsBump(host: String) {
         GuardianApp.instance.prefs.bumpBlockEvent("web", host)
+        // Go back in the browser — no overlay, no toast, no blocked-URL screen.
+        performGlobalAction(GLOBAL_ACTION_BACK)
     }
 
     private fun collectText(node: AccessibilityNodeInfo): String {
@@ -140,11 +137,9 @@ class AppGuardAccessibilityService : AccessibilityService() {
         return null
     }
 
-    private fun showBlockOverlay(blockedPackage: String, reason: String) {
+    private fun showBlockOverlay() {
         val intent = Intent(this, BlockOverlayActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            putExtra(BlockOverlayActivity.EXTRA_PACKAGE, blockedPackage)
-            putExtra(BlockOverlayActivity.EXTRA_REASON, reason)
         }
         startActivity(intent)
     }

@@ -11,13 +11,10 @@ class BlockOverlayActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_block_overlay)
 
-        val reason = intent.getStringExtra(EXTRA_REASON)
-            ?: getString(R.string.block_reason_generic)
-        val pkg = intent.getStringExtra(EXTRA_PACKAGE).orEmpty()
-
-        findViewById<TextView>(R.id.blockReason).text = reason
-        findViewById<TextView>(R.id.blockPackage).text =
-            if (pkg.isNotBlank()) getString(R.string.blocked_package_label, pkg) else ""
+        // Never show package names or URLs — child should not learn what was blocked.
+        findViewById<TextView>(R.id.blockReason).text =
+            getString(R.string.block_reason_app)
+        findViewById<TextView>(R.id.blockPackage).text = ""
 
         findViewById<MaterialButton>(R.id.btnGoHome).setOnClickListener {
             val home = android.content.Intent(android.content.Intent.ACTION_MAIN).apply {
