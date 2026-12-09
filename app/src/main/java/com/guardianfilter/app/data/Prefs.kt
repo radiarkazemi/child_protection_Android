@@ -71,6 +71,13 @@ class Prefs(context: Context) {
             plain.edit().putBoolean(KEY_USE_DNS_VPN, value).commit()
         }
 
+    /** When true, scan YouTube UI for adult / age-restricted content and block it. */
+    var youtubeAdultFilter: Boolean
+        get() = plain.getBoolean(KEY_YOUTUBE_ADULT, true)
+        set(value) {
+            plain.edit().putBoolean(KEY_YOUTUBE_ADULT, value).commit()
+        }
+
     var pauseUntil: Long
         get() = plain.getLong(KEY_PAUSE_UNTIL, 0L)
         set(value) {
@@ -238,6 +245,7 @@ class Prefs(context: Context) {
         private const val KEY_APP_BLOCK = "app_block"
         private const val KEY_VPN_LOCKDOWN = "vpn_lockdown"
         private const val KEY_USE_DNS_VPN = "use_dns_vpn"
+        private const val KEY_YOUTUBE_ADULT = "youtube_adult_filter"
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_PIN_SALT = "pin_salt"
         private const val KEY_RECOVERY_HASH = "recovery_hash"

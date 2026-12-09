@@ -66,6 +66,19 @@
     <string name="watch_ok">Blacklist protection is active</string>
     <string name="watch_access_title">Guardian Filter needs Accessibility</string>
     <string name="watch_access_body">Someone turned Accessibility off. Open the tile, enter PIN, and re-enable it.</string>
+    <string name="setup_steps_heading">Turn it on (do this first)</string>
+    <string name="setup_steps_body">1) Tap the button below → find Guardian Filter → turn it ON.\n2) Tap Turn on protection.\n3) Choose apps to block (Instagram, etc.).\n4) For YouTube: keep “Filter adult YouTube” on, or block the YouTube app entirely.\n5) Activate Device Admin (optional but safer).</string>
+    <string name="setup_steps_ready">Accessibility is on. Next: Turn on protection, then choose apps / YouTube options below.</string>
+    <string name="step_open_accessibility">1. Open Accessibility and enable Guardian Filter</string>
+    <string name="youtube_heading">YouTube</string>
+    <string name="youtube_explain">YouTube is not an adult website by itself. You can filter adult/age-restricted videos inside YouTube, or block the YouTube app completely.</string>
+    <string name="youtube_adult_switch">Filter adult / age-restricted YouTube content</string>
+    <string name="youtube_adult_off">YouTube adult filter off</string>
+    <string name="block_youtube_app">Block YouTube app completely</string>
+    <string name="youtube_blocked_toast">YouTube app added to the block list</string>
+    <string name="youtube_missing_toast">YouTube is not installed on this phone</string>
+    <string name="block_reason_youtube">Adult or age-restricted YouTube content was blocked</string>
+    <string name="samsung_accessibility_hint">Samsung: Settings → Accessibility → Installed apps → Guardian Filter → On. Allow the permission prompt.</string>
     <string name="add_tile_hint">Add the tile: swipe down twice → pencil (Edit) → find Guardian Filter → drag it into the grid next to Wi‑Fi / Mobile data.</string>
 
     <string name="channel_filter">Web filter</string>

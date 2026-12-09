@@ -7,23 +7,18 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.guardianfilter.app.GuardianApp
 import com.guardianfilter.app.R
 import com.guardianfilter.app.data.AdultDomainList
-import com.guardianfilter.app.security.SecurityStatus
+import com.guardianfilter.app.data.YoutubeAdultFilter
 
 /**
  * Primary enforcement for blacklist mode (works with any third-party VPN):
  * 1) Blocks selected apps (e.g. Instagram) immediately — Telegram stays usable.
  * 2) Scans browser UI for adult / blocked site URLs.
+ * 3) Optionally filters adult / age-restricted content inside YouTube.
  */
 class AppGuardAccessibilityService : AccessibilityService() {
 
     private var lastBlockedPackage: String? = null
     private var lastUrlBlockAt = 0L
-    private var lastSettingsNudgeAt = 0L
-
-    override fun onServiceConnected() {
-        super.onServiceConnected()
-        // Accessibility is the critical path for blacklist-with-VPN mode.
-    }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
@@ -48,17 +43,6 @@ class AppGuardAccessibilityService : AccessibilityService() {
             lastBlockedPackage = null
         }
 
-        // Warn parent path: child opening Accessibility/Admin settings to disable us
-        if (prefs.appBlockEnabled || prefs.webFilterEnabled) {
-            if (pkg == "com.android.settings" || pkg.startsWith("com.samsung.android.settings")) {
-                val now = System.currentTimeMillis()
-                if (now - lastSettingsNudgeAt > 8_000) {
-                    lastSettingsNudgeAt = now
-                    // Soft signal only — do not trap parents who need Device Admin UI.
-                }
-            }
-        }
-
         if (!prefs.webFilterEnabled) return
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED &&
             event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -67,19 +51,53 @@ class AppGuardAccessibilityService : AccessibilityService() {
         }
 
         val root = rootInActiveWindow ?: return
-        val suspect = findAdultUrl(root, prefs.getCustomBlockedDomains(), prefs.getAllowlistDomains())
         try {
-            root.recycle()
-        } catch (_: Exception) {
+            // YouTube adult / age-restricted filter (when YouTube app itself is allowed)
+            if (prefs.youtubeAdultFilter && YoutubeAdultFilter.isYoutubePackage(pkg)) {
+                val screen = collectText(root)
+                if (YoutubeAdultFilter.looksLikeAdultContent(screen)) {
+                    val now = System.currentTimeMillis()
+                    if (now - lastUrlBlockAt >= 1200) {
+                        lastUrlBlockAt = now
+                        prefs.bumpBlockEvent("web", "youtube-adult")
+                        showBlockOverlay(pkg, getString(R.string.block_reason_youtube))
+                        performGlobalAction(GLOBAL_ACTION_BACK)
+                    }
+                    return
+                }
+            }
+
+            val suspect =
+                findAdultUrl(root, prefs.getCustomBlockedDomains(), prefs.getAllowlistDomains())
+            if (suspect != null) {
+                val now = System.currentTimeMillis()
+                if (now - lastUrlBlockAt < 1200) return
+                lastUrlBlockAt = now
+                prefs.bumpBlockEvent("web", suspect)
+                showBlockOverlay(pkg, getString(R.string.block_reason_web, suspect))
+                performGlobalAction(GLOBAL_ACTION_BACK)
+            }
+        } finally {
+            try {
+                root.recycle()
+            } catch (_: Exception) {
+            }
         }
-        if (suspect != null) {
-            val now = System.currentTimeMillis()
-            if (now - lastUrlBlockAt < 1200) return
-            lastUrlBlockAt = now
-            prefs.bumpBlockEvent("web", suspect)
-            showBlockOverlay(pkg, getString(R.string.block_reason_web, suspect))
-            performGlobalAction(GLOBAL_ACTION_BACK)
+    }
+
+    private fun collectText(node: AccessibilityNodeInfo): String {
+        val sb = StringBuilder()
+        fun walk(n: AccessibilityNodeInfo) {
+            n.text?.let { sb.append(it).append(' ') }
+            n.contentDescription?.let { sb.append(it).append(' ') }
+            for (i in 0 until n.childCount) {
+                val c = n.getChild(i) ?: continue
+                walk(c)
+                // Do not recycle here — caller may still walk the same tree.
+            }
         }
+        walk(node)
+        return sb.toString()
     }
 
     private fun findAdultUrl(

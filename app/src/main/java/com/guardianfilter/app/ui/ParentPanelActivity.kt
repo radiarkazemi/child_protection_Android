@@ -74,6 +74,19 @@ class ParentPanelActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnEnableAccessibility).setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
+        findViewById<MaterialButton>(R.id.btnSetupAccessibility).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.step_open_accessibility)
+                .setMessage(R.string.samsung_accessibility_hint)
+                .setPositiveButton(R.string.open_now) { _, _ ->
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+        findViewById<MaterialButton>(R.id.btnBlockYoutubeApp).setOnClickListener {
+            blockYoutubeApp()
+        }
         findViewById<MaterialButton>(R.id.btnStartVpn).setOnClickListener { ensureVpn() }
         findViewById<MaterialButton>(R.id.btnShowLauncher).setOnClickListener {
             LauncherHelper.showLauncherIcon(this)
@@ -131,6 +144,18 @@ class ParentPanelActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnBlockLog).setOnClickListener { showBlockLog() }
 
         val prefs = GuardianApp.instance.prefs
+        val ytSwitch = findViewById<MaterialSwitch>(R.id.switchYoutubeAdult)
+        ytSwitch.isChecked = prefs.youtubeAdultFilter
+        ytSwitch.setOnCheckedChangeListener { _, checked ->
+            if (ignoreSwitchCallbacks) return@setOnCheckedChangeListener
+            prefs.youtubeAdultFilter = checked
+            Toast.makeText(
+                this,
+                if (checked) R.string.youtube_adult_switch else R.string.youtube_adult_off,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+
         val dnsSwitch = findViewById<MaterialSwitch>(R.id.switchDnsVpn)
         dnsSwitch.isChecked = prefs.useDnsVpn
         findViewById<MaterialButton>(R.id.btnStartVpn).visibility =
@@ -222,9 +247,41 @@ class ParentPanelActivity : AppCompatActivity() {
         findViewById<MaterialSwitch>(R.id.switchAppBlock).isChecked =
             prefs.appBlockEnabled && !prefs.isTemporarilyPaused()
         findViewById<MaterialSwitch>(R.id.switchDnsVpn).isChecked = prefs.useDnsVpn
+        findViewById<MaterialSwitch>(R.id.switchYoutubeAdult).isChecked = prefs.youtubeAdultFilter
         findViewById<MaterialButton>(R.id.btnStartVpn).visibility =
             if (prefs.useDnsVpn) View.VISIBLE else View.GONE
         ignoreSwitchCallbacks = false
+        updateSetupSteps()
+    }
+
+    private fun updateSetupSteps() {
+        val accessOn = SecurityStatus.isAccessibilityEnabled(this)
+        findViewById<TextView>(R.id.setupStepsText).text =
+            if (accessOn) getString(R.string.setup_steps_ready)
+            else getString(R.string.setup_steps_body)
+    }
+
+    private fun blockYoutubeApp() {
+        val prefs = GuardianApp.instance.prefs
+        val yt = "com.google.android.youtube"
+        val installed = try {
+            packageManager.getApplicationInfo(yt, 0)
+            true
+        } catch (_: Exception) {
+            false
+        }
+        if (!installed) {
+            Toast.makeText(this, R.string.youtube_missing_toast, Toast.LENGTH_LONG).show()
+            return
+        }
+        val set = prefs.getBlockedPackages().toMutableSet()
+        set.add(yt)
+        prefs.setBlockedPackages(set)
+        prefs.appBlockEnabled = true
+        GuardianDeviceAdminReceiver.applyPackageSuspensions(this, set, true)
+        syncSwitches()
+        refreshStatus()
+        Toast.makeText(this, R.string.youtube_blocked_toast, Toast.LENGTH_LONG).show()
     }
 
     override fun onResume() {
