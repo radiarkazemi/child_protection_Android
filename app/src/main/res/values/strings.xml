@@ -2,10 +2,17 @@
 <resources>
     <string name="app_name">Guardian Filter</string>
     <string name="tile_label">Guardian Filter</string>
-    <string name="tile_content_description">Open Guardian Filter parent controls</string>
+    <string name="tile_content_description">Toggle Guardian Filter. Turning off requires the parent PIN.</string>
     <string name="tile_subtitle_setup">Tap to set up</string>
-    <string name="tile_subtitle_on">Protection on</string>
-    <string name="tile_subtitle_paused">Paused</string>
+    <string name="tile_subtitle_on">On — tap for PIN to turn off</string>
+    <string name="tile_subtitle_off">Off — tap to turn on</string>
+    <string name="tile_subtitle_paused">Off</string>
+    <string name="protection_on_toast">Guardian Filter is on</string>
+    <string name="protection_off_toast">Guardian Filter is off</string>
+    <string name="pin_gate_turn_off_subtitle">Enter the parent PIN to turn off website and app protection.</string>
+    <string name="turn_off_protection">Turn off protection</string>
+    <string name="open_parent_settings">Open parent settings</string>
+    <string name="add_tile_hint">Add the tile: swipe down twice → pencil (Edit) → find Guardian Filter → drag it into the grid next to Wi‑Fi / Mobile data.</string>
 
     <string name="channel_filter">Web filter</string>
     <string name="channel_alerts">Protection alerts</string>

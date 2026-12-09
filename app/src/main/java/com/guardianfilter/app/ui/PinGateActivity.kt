@@ -2,15 +2,22 @@ package com.guardianfilter.app.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.guardianfilter.app.GuardianApp
+import com.guardianfilter.app.ProtectionController
 import com.guardianfilter.app.R
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 
 class PinGateActivity : AppCompatActivity() {
+    private val mode: String by lazy {
+        intent.getStringExtra(EXTRA_MODE) ?: MODE_OPEN_PANEL
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = GuardianApp.instance.prefs
@@ -22,16 +29,53 @@ class PinGateActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_pin_gate)
 
+        val subtitle = findViewById<TextView>(R.id.pinGateSubtitle)
+        val unlockBtn = findViewById<MaterialButton>(R.id.btnUnlock)
+        val openSettingsBtn = findViewById<MaterialButton>(R.id.btnOpenSettings)
+
+        when (mode) {
+            MODE_TURN_OFF -> {
+                subtitle.setText(R.string.pin_gate_turn_off_subtitle)
+                unlockBtn.setText(R.string.turn_off_protection)
+                openSettingsBtn.visibility = View.VISIBLE
+            }
+            else -> {
+                subtitle.setText(R.string.pin_gate_subtitle)
+                unlockBtn.setText(R.string.unlock)
+                openSettingsBtn.visibility = View.GONE
+            }
+        }
+
         val pinInput = findViewById<TextInputEditText>(R.id.pinInput)
-        findViewById<MaterialButton>(R.id.btnUnlock).setOnClickListener {
+        unlockBtn.setOnClickListener {
             val pin = pinInput.text?.toString().orEmpty()
-            if (prefs.verifyPin(pin)) {
-                startActivity(Intent(this, ParentPanelActivity::class.java))
-                finish()
-            } else {
+            if (!prefs.verifyPin(pin)) {
                 Toast.makeText(this, R.string.pin_wrong, Toast.LENGTH_SHORT).show()
                 pinInput.text = null
+                return@setOnClickListener
             }
+            when (mode) {
+                MODE_TURN_OFF -> {
+                    ProtectionController.turnOff(this)
+                    Toast.makeText(this, R.string.protection_off_toast, Toast.LENGTH_LONG).show()
+                    finish()
+                }
+                else -> {
+                    startActivity(Intent(this, ParentPanelActivity::class.java))
+                    finish()
+                }
+            }
+        }
+
+        openSettingsBtn.setOnClickListener {
+            val pin = pinInput.text?.toString().orEmpty()
+            if (!prefs.verifyPin(pin)) {
+                Toast.makeText(this, R.string.pin_wrong, Toast.LENGTH_SHORT).show()
+                pinInput.text = null
+                return@setOnClickListener
+            }
+            startActivity(Intent(this, ParentPanelActivity::class.java))
+            finish()
         }
 
         findViewById<MaterialButton>(R.id.btnForgot).setOnClickListener {
@@ -62,5 +106,11 @@ class PinGateActivity : AppCompatActivity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    companion object {
+        const val EXTRA_MODE = "extra_mode"
+        const val MODE_OPEN_PANEL = "open_panel"
+        const val MODE_TURN_OFF = "turn_off"
     }
 }

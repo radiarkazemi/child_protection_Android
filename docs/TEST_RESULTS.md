@@ -24,7 +24,7 @@ Legend: **PASS** verified in CI/build VM · **LOGIC** implemented & covered by d
 | 11 | Launcher icon hidden after setup | LOGIC | `LauncherHelper.hideLauncherIcon` |
 | 12 | Parent can restore launcher icon | LOGIC | Parent panel action |
 | 13 | Quick Settings tile labeled Guardian Filter | LOGIC | `GuardianTileService` |
-| 14 | Tile opens PIN gate | LOGIC | Tile onClick → PinGateActivity |
+| 14 | Tile Off→On without PIN; On→Off requires PIN | LOGIC | Tile toggle + `MODE_TURN_OFF` PIN gate |
 | 15 | All management behind PIN | LOGIC | Panel only after PinGate |
 | 16 | Toggle adult web filter on/off | LOGIC | Parent panel switch |
 | 17 | Start local filter VPN after consent | LOGIC | `FilterVpnService` + prepare intent |

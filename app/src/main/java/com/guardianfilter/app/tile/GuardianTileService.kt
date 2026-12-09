@@ -1,16 +1,23 @@
 package com.guardianfilter.app.tile
 
+import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.widget.Toast
 import com.guardianfilter.app.GuardianApp
+import com.guardianfilter.app.ProtectionController
 import com.guardianfilter.app.R
 import com.guardianfilter.app.ui.PinGateActivity
+import com.guardianfilter.app.ui.SetupActivity
 
 /**
- * Clearly identified Quick Settings tile — primary parent access path
- * (no reliance on app-drawer shortcut after setup).
+ * Quick Settings tile (same section as Wi‑Fi / v2rayNG on One UI).
+ *
+ * - Protection ON  → tile looks active; tap asks for parent PIN, then turns OFF
+ * - Protection OFF → tile looks inactive; tap turns ON without PIN
+ * - Not set up yet → opens setup
  */
 class GuardianTileService : TileService() {
     override fun onStartListening() {
@@ -20,14 +27,43 @@ class GuardianTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val intent = Intent(this, PinGateActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val prefs = try {
+            GuardianApp.instance.prefs
+        } catch (_: Exception) {
+            null
         }
-        val pending = android.app.PendingIntent.getActivity(
+
+        if (prefs == null || !prefs.setupComplete || !prefs.isPinSet()) {
+            launchActivity(
+                Intent(this, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            return
+        }
+
+        if (ProtectionController.isProtectionOn(this)) {
+            // Turning OFF always requires the parent PIN
+            launchActivity(
+                Intent(this, PinGateActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    putExtra(PinGateActivity.EXTRA_MODE, PinGateActivity.MODE_TURN_OFF)
+                }
+            )
+        } else {
+            // Turning ON does not require PIN
+            unlockAndRun {
+                ProtectionController.turnOn(this)
+                updateTile()
+                Toast.makeText(this, R.string.protection_on_toast, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun launchActivity(intent: Intent) {
+        val pending = PendingIntent.getActivity(
             this,
-            0,
+            intent.extras?.getString(PinGateActivity.EXTRA_MODE)?.hashCode() ?: 0,
             intent,
-            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startActivityAndCollapse(pending)
@@ -48,13 +84,19 @@ class GuardianTileService : TileService() {
         }
         tile.label = getString(R.string.tile_label)
         tile.contentDescription = getString(R.string.tile_content_description)
-        tile.state = if (prefs?.setupComplete == true) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+
+        val on = prefs?.setupComplete == true && ProtectionController.isProtectionOn(this)
+        tile.state = when {
+            prefs?.setupComplete != true -> Tile.STATE_INACTIVE
+            on -> Tile.STATE_ACTIVE
+            else -> Tile.STATE_INACTIVE
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = when {
-                prefs == null -> getString(R.string.tile_subtitle_setup)
-                !prefs.setupComplete -> getString(R.string.tile_subtitle_setup)
-                prefs.webFilterEnabled -> getString(R.string.tile_subtitle_on)
-                else -> getString(R.string.tile_subtitle_paused)
+                prefs == null || !prefs.setupComplete -> getString(R.string.tile_subtitle_setup)
+                on -> getString(R.string.tile_subtitle_on)
+                else -> getString(R.string.tile_subtitle_off)
             }
         }
         tile.updateTile()

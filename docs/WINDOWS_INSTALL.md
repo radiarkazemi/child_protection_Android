@@ -45,12 +45,18 @@ You should see `Success`.
 3. **Write down the recovery code** shown once — you need it if the PIN is forgotten.
 4. The app drawer icon is then hidden on purpose. Parents open the app from the **Quick Settings tile**.
 
-## 5. Add the Quick Settings tile
+## 5. Add the Quick Settings tile (same panel as Wi‑Fi / Mobile data)
 
-1. Swipe down twice to open Quick Settings.
-2. Tap the pencil / edit icon.
-3. Drag **Guardian Filter** into the active tiles.
-4. Tap the tile → enter PIN → Parent panel.
+1. Swipe down twice to open Quick Settings (the grid with Auto rotate, Flight mode, etc.).
+2. Tap the **pencil (Edit)** icon at the top.
+3. Find **Guardian Filter** in the available tiles and drag it into the active grid (next to tiles like Mobile data / your VPN apps).
+4. Tap Done.
+
+**How the tile works**
+
+- Tile **On** (highlighted): protection is running. Tap it → enter parent PIN → protection turns **Off**.
+- Tile **Off** (grey): tap it to turn protection **On** (no PIN).
+- From the PIN screen you can also open full parent settings after entering the PIN.
 
 ## 6. Turn on protections (required)
 

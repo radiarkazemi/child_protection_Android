@@ -14,6 +14,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.guardianfilter.app.GuardianApp
+import com.guardianfilter.app.ProtectionController
 import com.guardianfilter.app.R
 import com.guardianfilter.app.admin.GuardianDeviceAdminReceiver
 import com.guardianfilter.app.util.LauncherHelper
@@ -91,6 +92,7 @@ class ParentPanelActivity : AppCompatActivity() {
         webSwitch.setOnCheckedChangeListener { _, checked ->
             prefs.webFilterEnabled = checked
             if (checked) ensureVpn() else FilterVpnService.stop(this)
+            ProtectionController.refreshTile(this)
             refreshStatus()
         }
         appSwitch.setOnCheckedChangeListener { _, checked ->
@@ -100,6 +102,7 @@ class ParentPanelActivity : AppCompatActivity() {
                 prefs.getBlockedPackages(),
                 checked
             )
+            ProtectionController.refreshTile(this)
             refreshStatus()
         }
     }
