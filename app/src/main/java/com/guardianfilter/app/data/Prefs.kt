@@ -100,6 +100,12 @@ class Prefs(context: Context) {
         plain.edit().putLong(KEY_PAUSE_UNTIL, 0L).commit()
     }
 
+    var protectionOnSince: Long
+        get() = plain.getLong(KEY_PROTECTION_ON_SINCE, 0L)
+        set(value) {
+            plain.edit().putLong(KEY_PROTECTION_ON_SINCE, value).commit()
+        }
+
     fun isPinSet(): Boolean = secure.contains(KEY_PIN_HASH)
 
     fun setPin(pin: String): String {
@@ -246,6 +252,7 @@ class Prefs(context: Context) {
         private const val KEY_VPN_LOCKDOWN = "vpn_lockdown"
         private const val KEY_USE_DNS_VPN = "use_dns_vpn"
         private const val KEY_YOUTUBE_ADULT = "youtube_adult_filter"
+        private const val KEY_PROTECTION_ON_SINCE = "protection_on_since"
         private const val KEY_PIN_HASH = "pin_hash"
         private const val KEY_PIN_SALT = "pin_salt"
         private const val KEY_RECOVERY_HASH = "recovery_hash"

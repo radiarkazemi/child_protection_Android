@@ -1,13 +1,19 @@
 package com.guardianfilter.app.ui
 
 import android.Manifest
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,9 +33,19 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 class ParentPanelActivity : AppCompatActivity() {
     private var ignoreSwitchCallbacks = false
+    private val timerHandler = Handler(Looper.getMainLooper())
+    private var ringPulse: ObjectAnimator? = null
+    private val timerTick = object : Runnable {
+        override fun run() {
+            updatePowerUi()
+            timerHandler.postDelayed(this, 1000L)
+        }
+    }
 
     private val vpnPermission = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -51,6 +67,7 @@ class ParentPanelActivity : AppCompatActivity() {
         setContentView(R.layout.activity_parent_panel)
         AdultDomainList.ensureLoaded(this)
         ProtectionController.resumeIfNeeded(this)
+        ensureProtectionTimerBaseline()
 
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -113,30 +130,7 @@ class ParentPanelActivity : AppCompatActivity() {
                 )
             )
         }
-        findViewById<MaterialButton>(R.id.btnTurnOff).setOnClickListener {
-            confirmPinThen {
-                ProtectionController.turnOff(this)
-                syncSwitches()
-                refreshStatus()
-                Toast.makeText(this, R.string.protection_off_toast, Toast.LENGTH_LONG).show()
-            }
-        }
-        findViewById<MaterialButton>(R.id.btnTurnOn).setOnClickListener {
-            ProtectionController.turnOn(this)
-            syncSwitches()
-            refreshStatus()
-            Toast.makeText(this, R.string.protection_on_toast, Toast.LENGTH_SHORT).show()
-            if (!SecurityStatus.isAccessibilityEnabled(this)) {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.enable_accessibility)
-                    .setMessage(R.string.accessibility_required_msg)
-                    .setPositiveButton(R.string.open_now) { _, _ ->
-                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
-            }
-        }
+        findViewById<View>(R.id.btnPower).setOnClickListener { onPowerTapped() }
         findViewById<MaterialButton>(R.id.btnPause).setOnClickListener {
             confirmPinThen { showPauseDialog() }
         }
@@ -287,8 +281,123 @@ class ParentPanelActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         ProtectionController.resumeIfNeeded(this)
+        ensureProtectionTimerBaseline()
         syncSwitches()
         refreshStatus()
+        timerHandler.removeCallbacks(timerTick)
+        timerHandler.post(timerTick)
+    }
+
+    override fun onPause() {
+        timerHandler.removeCallbacks(timerTick)
+        stopRingPulse()
+        super.onPause()
+    }
+
+    private fun onPowerTapped() {
+        if (ProtectionController.isProtectionOn(this)) {
+            confirmPinThen {
+                ProtectionController.turnOff(this)
+                syncSwitches()
+                refreshStatus()
+                Toast.makeText(this, R.string.protection_off_toast, Toast.LENGTH_LONG).show()
+            }
+            return
+        }
+        ProtectionController.turnOn(this)
+        syncSwitches()
+        refreshStatus()
+        Toast.makeText(this, R.string.protection_on_toast, Toast.LENGTH_SHORT).show()
+        if (!SecurityStatus.isAccessibilityEnabled(this)) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.enable_accessibility)
+                .setMessage(R.string.accessibility_required_msg)
+                .setPositiveButton(R.string.open_now) { _, _ ->
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun ensureProtectionTimerBaseline() {
+        val prefs = GuardianApp.instance.prefs
+        if (ProtectionController.isProtectionOn(this) && prefs.protectionOnSince <= 0L) {
+            prefs.protectionOnSince = System.currentTimeMillis()
+        }
+    }
+
+    private fun updatePowerUi() {
+        val prefs = GuardianApp.instance.prefs
+        val paused = prefs.isTemporarilyPaused()
+        val on = ProtectionController.isProtectionOn(this)
+        val status = findViewById<TextView>(R.id.powerStatus)
+        val timer = findViewById<TextView>(R.id.powerTimer)
+        val button = findViewById<View>(R.id.btnPower)
+        val ringOuter = findViewById<View>(R.id.powerRingOuter)
+        val ringMid = findViewById<View>(R.id.powerRingMid)
+
+        when {
+            paused -> {
+                status.setText(R.string.power_paused)
+                button.setBackgroundResource(R.drawable.bg_power_button_off)
+                ringOuter.alpha = 0.35f
+                ringMid.alpha = 0.25f
+                stopRingPulse()
+                val leftMs = (prefs.pauseUntil - System.currentTimeMillis()).coerceAtLeast(0L)
+                timer.text = formatDuration(leftMs)
+            }
+            on -> {
+                status.setText(R.string.power_connected)
+                button.setBackgroundResource(R.drawable.bg_power_button_on)
+                ringOuter.alpha = 1f
+                ringMid.alpha = 1f
+                startRingPulse(ringOuter)
+                val since = prefs.protectionOnSince
+                val elapsed = if (since > 0L) System.currentTimeMillis() - since else 0L
+                timer.text = formatDuration(elapsed.coerceAtLeast(0L))
+            }
+            else -> {
+                status.setText(R.string.power_disconnected)
+                button.setBackgroundResource(R.drawable.bg_power_button_off)
+                ringOuter.alpha = 0.45f
+                ringMid.alpha = 0.3f
+                stopRingPulse()
+                timer.setText(R.string.power_timer_zero)
+            }
+        }
+    }
+
+    private fun formatDuration(ms: Long): String {
+        val totalSec = TimeUnit.MILLISECONDS.toSeconds(ms)
+        val hours = totalSec / 3600
+        val minutes = (totalSec % 3600) / 60
+        val seconds = totalSec % 60
+        return String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
+    }
+
+    private fun startRingPulse(ring: View) {
+        if (ringPulse?.isRunning == true) return
+        ringPulse = ObjectAnimator.ofPropertyValuesHolder(
+            ring,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.06f, 1f),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.06f, 1f),
+            PropertyValuesHolder.ofFloat(View.ALPHA, 0.55f, 1f, 0.55f)
+        ).apply {
+            duration = 2200L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+            start()
+        }
+    }
+
+    private fun stopRingPulse() {
+        ringPulse?.cancel()
+        ringPulse = null
+        findViewById<View>(R.id.powerRingOuter).apply {
+            scaleX = 1f
+            scaleY = 1f
+        }
     }
 
     private fun ensureVpn() {
@@ -408,6 +517,7 @@ class ParentPanelActivity : AppCompatActivity() {
 
     private fun refreshStatus() {
         refreshSecurity()
+        updatePowerUi()
         val prefs = GuardianApp.instance.prefs
         val admin = GuardianDeviceAdminReceiver.isAdmin(this)
         val owner = GuardianDeviceAdminReceiver.isDeviceOwner(this)

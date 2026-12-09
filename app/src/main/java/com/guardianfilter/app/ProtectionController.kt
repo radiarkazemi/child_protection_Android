@@ -36,6 +36,9 @@ object ProtectionController {
     fun turnOn(context: Context) {
         val prefs = GuardianApp.instance.prefs
         prefs.clearPause()
+        if (prefs.protectionOnSince <= 0L) {
+            prefs.protectionOnSince = System.currentTimeMillis()
+        }
         prefs.setProtectionFlags(web = true, apps = true)
         GuardianDeviceAdminReceiver.applyPackageSuspensions(
             context,
@@ -51,6 +54,7 @@ object ProtectionController {
     fun turnOff(context: Context) {
         val prefs = GuardianApp.instance.prefs
         prefs.clearPause()
+        prefs.protectionOnSince = 0L
         prefs.setProtectionFlags(web = false, apps = false)
         FilterVpnService.stop(context)
         GuardianDeviceAdminReceiver.applyPackageSuspensions(
@@ -67,6 +71,7 @@ object ProtectionController {
         val prefs = GuardianApp.instance.prefs
         val until = System.currentTimeMillis() + minutes * 60_000L
         prefs.pauseUntil = until
+        prefs.protectionOnSince = 0L
         prefs.setProtectionFlags(web = false, apps = false)
         FilterVpnService.stop(context)
         GuardianDeviceAdminReceiver.applyPackageSuspensions(

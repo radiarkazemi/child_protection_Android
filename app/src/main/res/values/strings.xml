@@ -67,8 +67,8 @@
     <string name="watch_access_title">Guardian Filter needs Accessibility</string>
     <string name="watch_access_body">Someone turned Accessibility off. Open the tile, enter PIN, and re-enable it.</string>
     <string name="setup_steps_heading">Turn it on (do this first)</string>
-    <string name="setup_steps_body">1) Tap the button below → find Guardian Filter → turn it ON.\n2) Tap Turn on protection.\n3) Choose apps to block (Instagram, etc.).\n4) For YouTube: keep “Filter adult YouTube” on, or block the YouTube app entirely.\n5) Activate Device Admin (optional but safer).</string>
-    <string name="setup_steps_ready">Accessibility is on. Next: Turn on protection, then choose apps / YouTube options below.</string>
+    <string name="setup_steps_body">1) Tap the button below → find Guardian Filter → turn it ON.\n2) Tap the big power button until it says CONNECTED.\n3) Choose apps to block (Instagram, etc.).\n4) For YouTube: keep “Filter adult YouTube” on, or block the YouTube app entirely.\n5) Activate Device Admin (optional but safer).</string>
+    <string name="setup_steps_ready">Accessibility is on. Next: tap the power button to CONNECTED, then choose apps / YouTube options below.</string>
     <string name="step_open_accessibility">1. Open Accessibility and enable Guardian Filter</string>
     <string name="youtube_heading">YouTube</string>
     <string name="youtube_explain">YouTube is not an adult website by itself. You can filter adult/age-restricted videos inside YouTube, or block the YouTube app completely.</string>
@@ -112,6 +112,12 @@
     <string name="parent_panel_title">Parent panel</string>
     <string name="parent_panel_subtitle">All changes here require this PIN session. Protection stays identifiable as Guardian Filter in Android Settings.</string>
     <string name="protection_toggles">Protection</string>
+    <string name="power_connected">Connected</string>
+    <string name="power_disconnected">Disconnected</string>
+    <string name="power_paused">Paused</string>
+    <string name="power_timer_zero">00:00:00</string>
+    <string name="power_hint">Tap the power button to turn protection on. Tap again and enter PIN to turn it off.</string>
+    <string name="power_toggle_cd">Turn protection on or off</string>
     <string name="web_filter_switch">Block adult websites</string>
     <string name="app_block_switch">Block selected apps</string>
     <string name="manage">Manage</string>

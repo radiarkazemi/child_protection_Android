@@ -154,33 +154,102 @@
                 android:text="@string/block_youtube_app" />
         </LinearLayout>
 
-        <TextView
+        <FrameLayout
+            android:id="@+id/powerStage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="@string/protection_toggles"
-            android:textColor="@color/gf_ink"
-            android:textStyle="bold" />
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_power_stage"
+            android:paddingTop="28dp"
+            android:paddingBottom="28dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTurnOn"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/turn_on_protection" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnTurnOff"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/turn_off_protection" />
+                <FrameLayout
+                    android:layout_width="196dp"
+                    android:layout_height="196dp"
+                    android:layout_gravity="center_horizontal">
+
+                    <View
+                        android:id="@+id/powerRingOuter"
+                        android:layout_width="196dp"
+                        android:layout_height="196dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_power_ring_outer" />
+
+                    <View
+                        android:id="@+id/powerRingMid"
+                        android:layout_width="156dp"
+                        android:layout_height="156dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_power_ring_mid" />
+
+                    <FrameLayout
+                        android:id="@+id/btnPower"
+                        android:layout_width="118dp"
+                        android:layout_height="118dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_power_button_off"
+                        android:clickable="true"
+                        android:contentDescription="@string/power_toggle_cd"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                        <ImageView
+                            android:id="@+id/powerIcon"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_power" />
+                    </FrameLayout>
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/powerStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:letterSpacing="0.12"
+                    android:text="@string/power_disconnected"
+                    android:textAllCaps="true"
+                    android:textColor="@color/gf_white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/powerTimer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="monospace"
+                    android:text="@string/power_timer_zero"
+                    android:textColor="#B8D4E8"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/power_hint"
+                    android:textAlignment="center"
+                    android:textColor="#8EB0C8"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </FrameLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPause"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:text="@string/pause_protection" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
