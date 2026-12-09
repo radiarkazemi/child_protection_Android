@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="gf_ink">#E8F2FA</color>
+    <color name="gf_ink">#FFFFFF</color>
     <color name="gf_ink_strong">#FFFFFF</color>
     <color name="gf_bg_deep">#071525</color>
-    <color name="gf_sea">#2BB0E0</color>
+    <color name="gf_sea">#3EC4F0</color>
     <color name="gf_teal">#3CB89A</color>
     <color name="gf_sand">#1A3A52</color>
     <color name="gf_foam">#0E2740</color>
     <color name="gf_alert">#FF6B7A</color>
     <color name="gf_white">#FFFFFF</color>
-    <color name="gf_muted">#A8C0D2</color>
+    <color name="gf_muted">#D0E4F2</color>
     <color name="gf_power_stage">#0A2744</color>
-    <color name="gf_input_bg">#16324A</color>
-    <color name="gf_divider">#33FFFFFF</color>
-    <color name="gf_card">#221A3A52</color>
+    <color name="gf_input_bg">#1B3F5C</color>
+    <color name="gf_input_stroke">#6EB8D8</color>
+    <color name="gf_divider">#55FFFFFF</color>
+    <color name="gf_card">#243A52</color>
+    <color name="gf_hint">#B7D0E0</color>
 </resources>

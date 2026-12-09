@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -8,27 +9,41 @@
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/current_pin_label">
+        android:hint="@string/current_pin_label"
+        android:textColorHint="@color/gf_hint"
+        app:boxBackgroundColor="@color/gf_input_bg"
+        app:boxBackgroundMode="filled"
+        app:boxStrokeColor="@color/gf_input_stroke"
+        app:hintTextColor="@color/gf_hint">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/currentPinInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="numberPassword"
-            android:maxLength="8" />
+            android:maxLength="8"
+            android:textColor="#FFFFFF"
+            android:textColorHint="@color/gf_hint" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:hint="@string/new_pin_label">
+        android:hint="@string/new_pin_label"
+        android:textColorHint="@color/gf_hint"
+        app:boxBackgroundColor="@color/gf_input_bg"
+        app:boxBackgroundMode="filled"
+        app:boxStrokeColor="@color/gf_input_stroke"
+        app:hintTextColor="@color/gf_hint">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/newPinChangeInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="numberPassword"
-            android:maxLength="8" />
+            android:maxLength="8"
+            android:textColor="#FFFFFF"
+            android:textColorHint="@color/gf_hint" />
     </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

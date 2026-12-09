@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="screen_pad">20dp</dimen>
-    <dimen name="power_outer">196dp</dimen>
-    <dimen name="power_mid">154dp</dimen>
-    <dimen name="power_btn">116dp</dimen>
-    <dimen name="power_icon">50dp</dimen>
-    <dimen name="power_status_size">19sp</dimen>
-    <dimen name="power_timer_size">26sp</dimen>
-    <dimen name="row_height">56dp</dimen>
+    <dimen name="screen_pad">18dp</dimen>
+    <dimen name="power_outer">168dp</dimen>
+    <dimen name="power_mid">132dp</dimen>
+    <dimen name="power_btn">100dp</dimen>
+    <dimen name="power_icon">44dp</dimen>
+    <dimen name="power_status_size">18sp</dimen>
+    <dimen name="power_timer_size">24sp</dimen>
+    <dimen name="row_height">54dp</dimen>
 </resources>
