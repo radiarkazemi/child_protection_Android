@@ -18,7 +18,8 @@ import com.google.android.material.appbar.MaterialToolbar
 
 class SiteListActivity : AppCompatActivity() {
     private lateinit var adapter: DomainAdapter
-    private var allRows: List<DomainRow> = emptyList()
+    private var customRows: List<DomainRow> = emptyList()
+    private var allow: Set<String> = emptySet()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,41 +32,45 @@ class SiteListActivity : AppCompatActivity() {
 
         AdultDomainList.ensureLoaded(this)
         val prefs = GuardianApp.instance.prefs
-        val builtin = AdultDomainList.domains(this).sorted()
+        val builtinCount = AdultDomainList.domains(this).size
         val custom = prefs.getCustomBlockedDomains().sorted()
-        val allow = prefs.getAllowlistDomains()
+        allow = prefs.getAllowlistDomains()
 
-        allRows = buildList {
-            custom.forEach { add(DomainRow(it, getString(R.string.domain_custom), false)) }
-            builtin.forEach {
-                add(
-                    DomainRow(
-                        it,
-                        getString(R.string.domain_builtin),
-                        allow.any { a -> it == a || it.endsWith(".$a") }
-                    )
-                )
-            }
+        customRows = custom.map {
+            DomainRow(it, getString(R.string.domain_custom), false)
         }
 
         findViewById<TextView>(R.id.siteListSummary).text =
-            getString(R.string.site_list_summary, builtin.size, custom.size)
+            getString(R.string.site_list_summary, builtinCount, custom.size)
 
-        val domainAdapter = DomainAdapter(allRows)
+        val domainAdapter = DomainAdapter(customRows)
         adapter = domainAdapter
         val list = findViewById<RecyclerView>(R.id.siteList)
         list.layoutManager = LinearLayoutManager(this)
         list.adapter = domainAdapter
 
+        findViewById<EditText>(R.id.searchSites).hint = getString(R.string.search_sites)
         findViewById<EditText>(R.id.searchSites).addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val q = s?.toString()?.trim()?.lowercase().orEmpty()
-                val filtered = if (q.isBlank()) allRows else allRows.filter {
+                if (q.length < 2) {
+                    adapter.submit(customRows)
+                    return
+                }
+                val builtinTag = getString(R.string.domain_builtin)
+                val hits = AdultDomainList.search(this@SiteListActivity, q).map { host ->
+                    DomainRow(
+                        host,
+                        builtinTag,
+                        allow.any { a -> host == a || host.endsWith(".$a") }
+                    )
+                }
+                val customHits = customRows.filter {
                     it.host.contains(q) || it.tag.lowercase().contains(q)
                 }
-                adapter.submit(filtered)
+                adapter.submit(customHits + hits)
             }
         })
     }

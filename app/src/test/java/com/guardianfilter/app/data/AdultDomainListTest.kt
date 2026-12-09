@@ -21,6 +21,15 @@ class AdultDomainListTest {
         assertFalse(AdultDomainList.isBlockedHost("samsung.com", emptySet(), emptySet()))
         assertFalse(AdultDomainList.isBlockedHost("github.com", emptySet(), emptySet()))
         assertFalse(AdultDomainList.isBlockedHost("wikipedia.org", emptySet(), emptySet()))
+        assertFalse(AdultDomainList.isBlockedHost("telegram.org", emptySet(), emptySet()))
+        assertFalse(AdultDomainList.isBlockedHost("instagram.com", emptySet(), emptySet()))
+    }
+
+    @Test
+    fun blocksAdultNamedHostsByKeyword() {
+        assertTrue(AdultDomainList.isBlockedHost("super-porn-tube.net", emptySet(), emptySet()))
+        assertTrue(AdultDomainList.isBlockedHost("freehentai.example", emptySet(), emptySet()))
+        assertTrue(AdultDomainList.isBlockedHost("cams.xxx", emptySet(), emptySet()))
     }
 
     @Test

@@ -46,10 +46,10 @@
     <string name="dns_vpn_on_toast">DNS VPN on. Other VPNs cannot run at the same time on Android.</string>
     <string name="dns_vpn_off_toast">Back to blacklist mode — your VPN can work again.</string>
     <string name="dns_vpn_disabled_hint">Turn on “Guardian DNS VPN” first, or stay in blacklist mode.</string>
-    <string name="view_site_list">View blocked site list</string>
-    <string name="site_list_title">Blocked sites</string>
-    <string name="site_list_summary">Built-in: %1$d · Custom: %2$d — search below</string>
-    <string name="search_sites">Search domains</string>
+    <string name="view_site_list">Blocked adult domains</string>
+    <string name="site_list_title">Blocked adult domains</string>
+    <string name="site_list_summary">Built-in adult sites: %1$d · Custom: %2$d — search below</string>
+    <string name="search_sites">Search adult domains (type 2+ letters)</string>
     <string name="domain_builtin">Built-in adult list</string>
     <string name="domain_custom">Custom block</string>
     <string name="domain_allowlisted">Allowlisted (not blocked)</string>
@@ -72,9 +72,9 @@
     <string name="setup_steps_body">Do step 1 first (⋮ → Allow restricted settings), then step 2.</string>
     <string name="setup_steps_ready">Accessibility is on.</string>
     <string name="step_open_accessibility">2. Enable Accessibility</string>
-    <string name="youtube_heading">YouTube</string>
-    <string name="youtube_explain">YouTube is not an adult website by itself. You can filter adult/age-restricted videos inside YouTube, or block the YouTube app completely.</string>
-    <string name="youtube_adult_switch">Filter adult / age-restricted YouTube content</string>
+    <string name="youtube_heading">Extra: YouTube app</string>
+    <string name="youtube_explain">Adult websites are blocked by the big domain list. This optional switch only filters adult-looking content inside the YouTube app.</string>
+    <string name="youtube_adult_switch">Also filter adult content inside YouTube app</string>
     <string name="youtube_adult_off">YouTube adult filter off</string>
     <string name="block_youtube_app">Block YouTube app completely</string>
     <string name="youtube_blocked_toast">YouTube app added to the block list</string>
