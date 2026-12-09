@@ -153,13 +153,4 @@ class ParentPanelActivity : AppCompatActivity() {
 
     private fun onOff(v: Boolean) =
         if (v) getString(R.string.on) else getString(R.string.off)
-
-    private fun confirmSensitive(action: () -> Unit) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.confirm_title)
-            .setMessage(R.string.confirm_sensitive)
-            .setPositiveButton(android.R.string.ok) { _, _ -> action() }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
 }
