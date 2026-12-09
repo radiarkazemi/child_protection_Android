@@ -8,7 +8,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.guardianfilter.app.GuardianApp
 import com.guardianfilter.app.R
-import com.guardianfilter.app.util.LauncherHelper
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 
@@ -16,7 +15,7 @@ class SetupActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = GuardianApp.instance.prefs
-        if (prefs.setupComplete) {
+        if (prefs.setupComplete && prefs.isPinSet()) {
             startActivity(Intent(this, PinGateActivity::class.java))
             finish()
             return
@@ -53,9 +52,14 @@ class SetupActivity : AppCompatActivity() {
             .setView(view)
             .setCancelable(false)
             .setPositiveButton(R.string.recovery_saved) { _, _ ->
-                LauncherHelper.hideLauncherIcon(this)
+                // Do NOT hide the launcher here — disabling the current activity
+                // made One UI close the app and open App Info on the next tap.
                 Toast.makeText(this, R.string.setup_complete_toast, Toast.LENGTH_LONG).show()
-                startActivity(Intent(this, ParentPanelActivity::class.java))
+                startActivity(
+                    Intent(this, ParentPanelActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    }
+                )
                 finish()
             }
             .show()

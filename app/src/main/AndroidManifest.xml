@@ -24,17 +24,31 @@
         android:networkSecurityConfig="@xml/network_security_config"
         tools:targetApi="34">
 
-        <!-- First-run setup only; launcher icon is disabled after setup -->
+        <!-- Stable router: always enabled. Drawer icon is the activity-alias below. -->
         <activity
-            android:name=".ui.SetupActivity"
+            android:name=".ui.MainRouterActivity"
             android:exported="true"
             android:theme="@style/Theme.GuardianFilter"
-            android:windowSoftInputMode="adjustResize">
+            android:excludeFromRecents="true" />
+
+        <activity-alias
+            android:name=".LauncherAlias"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@drawable/ic_shield"
+            android:label="@string/app_name"
+            android:targetActivity=".ui.MainRouterActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <activity
+            android:name=".ui.SetupActivity"
+            android:exported="true"
+            android:theme="@style/Theme.GuardianFilter"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.PinGateActivity"

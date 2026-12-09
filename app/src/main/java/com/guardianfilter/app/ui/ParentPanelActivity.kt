@@ -65,14 +65,19 @@ class ParentPanelActivity : AppCompatActivity() {
             ensureVpn()
         }
         findViewById<MaterialButton>(R.id.btnShowLauncher).setOnClickListener {
-            confirmSensitive {
-                LauncherHelper.showLauncherIcon(this)
-                Toast.makeText(this, R.string.launcher_shown, Toast.LENGTH_SHORT).show()
-            }
+            LauncherHelper.showLauncherIcon(this)
+            Toast.makeText(this, R.string.launcher_shown, Toast.LENGTH_SHORT).show()
         }
         findViewById<MaterialButton>(R.id.btnHideLauncher).setOnClickListener {
-            LauncherHelper.hideLauncherIcon(this)
-            Toast.makeText(this, R.string.launcher_hidden, Toast.LENGTH_SHORT).show()
+            AlertDialog.Builder(this)
+                .setTitle(R.string.hide_launcher)
+                .setMessage(R.string.hide_launcher_warning)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    LauncherHelper.hideLauncherIcon(this)
+                    Toast.makeText(this, R.string.launcher_hidden, Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
         }
         findViewById<MaterialButton>(R.id.btnUninstallHelp).setOnClickListener {
             startActivity(

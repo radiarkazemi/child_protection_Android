@@ -39,6 +39,10 @@ class Prefs(context: Context) {
         get() = plain.getBoolean(KEY_LAUNCHER_HIDDEN, false)
         set(value) = plain.edit().putBoolean(KEY_LAUNCHER_HIDDEN, value).apply()
 
+    var launcherMigrationDone: Boolean
+        get() = plain.getBoolean(KEY_LAUNCHER_MIGRATION, false)
+        set(value) = plain.edit().putBoolean(KEY_LAUNCHER_MIGRATION, value).apply()
+
     var webFilterEnabled: Boolean
         get() = plain.getBoolean(KEY_WEB_FILTER, true)
         set(value) = plain.edit().putBoolean(KEY_WEB_FILTER, value).apply()
@@ -157,6 +161,7 @@ class Prefs(context: Context) {
     companion object {
         private const val KEY_SETUP_COMPLETE = "setup_complete"
         private const val KEY_LAUNCHER_HIDDEN = "launcher_hidden"
+        private const val KEY_LAUNCHER_MIGRATION = "launcher_migration_v2"
         private const val KEY_WEB_FILTER = "web_filter"
         private const val KEY_APP_BLOCK = "app_block"
         private const val KEY_VPN_LOCKDOWN = "vpn_lockdown"

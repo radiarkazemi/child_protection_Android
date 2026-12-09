@@ -8,7 +8,7 @@ Blocks adult websites and parent-selected apps, protects settings with a parent 
 
 - APK: [`download/GuardianFilter-1.0.0.apk`](download/GuardianFilter-1.0.0.apk)
 - Web download page: open the published **guardian-filter** app from this agent chat after publish, or serve `website/` locally.
-- SHA-256: `a26941741b25f1416887630f210c17dba5fcc5ed5c312b6a276690dfb75b4296`
+- SHA-256: `ed9c604c6b21c6f7e2a2284946acaf423ed6cfb73ec25f6a1f8f4846f7996354`
 
 ## Parent docs
 

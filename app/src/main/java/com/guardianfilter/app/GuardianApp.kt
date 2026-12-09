@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
 import com.guardianfilter.app.data.Prefs
+import com.guardianfilter.app.util.LauncherHelper
 
 class GuardianApp : Application() {
     lateinit var prefs: Prefs
@@ -15,6 +16,8 @@ class GuardianApp : Application() {
         instance = this
         prefs = Prefs(this)
         createChannels()
+        // Restore drawer access if an older build disabled the launcher activity.
+        LauncherHelper.repair(this)
     }
 
     private fun createChannels() {

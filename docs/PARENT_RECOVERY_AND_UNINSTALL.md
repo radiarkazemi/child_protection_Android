@@ -1,5 +1,11 @@
 # Parent recovery & uninstallation — Guardian Filter
 
+## App icon opens phone Settings / App info instead of Guardian Filter
+
+This happened on the first build after setup hid the launcher the wrong way on One UI.
+
+**Fix:** install the latest APK over the old one (`adb install -r …` or reinstall). The new build restores a working app icon that opens the parent PIN screen. You can also use the **Guardian Filter** Quick Settings tile if you already added it.
+
 ## Forgot the parent PIN
 
 1. Open the **Guardian Filter** Quick Settings tile (or restore the launcher icon if you still have a way into setup).
