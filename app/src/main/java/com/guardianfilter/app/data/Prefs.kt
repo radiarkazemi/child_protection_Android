@@ -71,9 +71,12 @@ class Prefs(context: Context) {
             plain.edit().putBoolean(KEY_USE_DNS_VPN, value).commit()
         }
 
-    /** When true, scan YouTube UI for adult / age-restricted content and block it. */
+    /**
+     * Optional: scan inside the YouTube *app* UI. Default off — adult website
+     * blocking covers tube sites (Pornhub, XVideos, etc.), not YouTube.com.
+     */
     var youtubeAdultFilter: Boolean
-        get() = plain.getBoolean(KEY_YOUTUBE_ADULT, true)
+        get() = plain.getBoolean(KEY_YOUTUBE_ADULT, false)
         set(value) {
             plain.edit().putBoolean(KEY_YOUTUBE_ADULT, value).commit()
         }

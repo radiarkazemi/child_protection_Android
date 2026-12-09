@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.GuardianFilter" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/gf_sea</item>
-        <item name="colorPrimaryContainer">@color/gf_sand</item>
+    <style name="Theme.GuardianFilter" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#2BB0E0</item>
+        <item name="colorPrimaryContainer">#0E3A5C</item>
         <item name="colorOnPrimary">@color/gf_white</item>
         <item name="colorSecondary">@color/gf_teal</item>
         <item name="colorOnSecondary">@color/gf_white</item>
-        <item name="android:statusBarColor">@color/gf_ink</item>
-        <item name="android:navigationBarColor">@color/gf_foam</item>
-        <item name="android:windowBackground">@drawable/bg_atmosphere</item>
+        <item name="colorSurface">#0B2A44</item>
+        <item name="colorOnSurface">@color/gf_white</item>
+        <item name="android:statusBarColor">#071525</item>
+        <item name="android:navigationBarColor">#071525</item>
+        <item name="android:windowBackground">@drawable/bg_home_dark</item>
         <item name="materialButtonStyle">@style/Widget.Guardian.Button</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Theme.GuardianFilter.Overlay" parent="Theme.GuardianFilter">
@@ -18,9 +21,9 @@
     </style>
 
     <style name="Widget.Guardian.Button" parent="Widget.Material3.Button">
-        <item name="cornerRadius">12dp</item>
-        <item name="android:minHeight">52dp</item>
-        <item name="backgroundTint">@color/gf_sea</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="backgroundTint">#1F8AB8</item>
     </style>
 
     <style name="Text.Guardian.Brand" parent="TextAppearance.Material3.HeadlineLarge">

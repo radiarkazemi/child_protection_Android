@@ -63,7 +63,14 @@
     <string name="sec_apps_selected">Blocked apps selected (%1$d)</string>
     <string name="accessibility_required_msg">Tap Allow restricted settings → ⋮ menu → Allow restricted settings. Then enable Accessibility.</string>
     <string name="allow_restricted_settings">1. Allow restricted settings</string>
-    <string name="allow_restricted_toast">Tap ⋮ (top right) → Allow restricted settings</string>
+    <string name="allow_restricted_short">Allow restricted</string>
+    <string name="accessibility_short">Accessibility</string>
+    <string name="allow_restricted_toast">Tap ⋮ → Allow restricted settings</string>
+    <string name="more_settings">Settings</string>
+    <string name="pause_short">Pause</string>
+    <string name="pause_toast_short">Paused %1$d min</string>
+    <string name="domains_badge">%1$d adult sites</string>
+    <string name="dns_vpn_switch_short">DNS VPN (blocks other VPNs)</string>
     <string name="open_now">Open settings</string>
     <string name="watch_ok">Blacklist protection is active</string>
     <string name="watch_access_title">Guardian Filter needs Accessibility</string>

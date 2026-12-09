@@ -33,6 +33,31 @@ class AdultDomainListTest {
     }
 
     @Test
+    fun findsAdultTubeMarkersInScreenText() {
+        assertTrue(
+            AdultDomainList.findAdultMarkerInText(
+                "Open https://www.pornhub.com/video/1 now",
+                emptySet(),
+                emptySet()
+            ) == "pornhub.com"
+        )
+        assertTrue(
+            AdultDomainList.findAdultMarkerInText(
+                "visit xvideos.com tonight",
+                emptySet(),
+                emptySet()
+            ) == "xvideos.com"
+        )
+        assertTrue(
+            AdultDomainList.findAdultMarkerInText(
+                "Watch something on youtube.com",
+                emptySet(),
+                emptySet()
+            ) == null
+        )
+    }
+
+    @Test
     fun respectsAllowlistAndCustomBlock() {
         assertFalse(
             AdultDomainList.isBlockedHost("pornhub.com", emptySet(), setOf("pornhub.com"))

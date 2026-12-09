@@ -49,6 +49,25 @@ object AdultDomainList {
         "anyporn", "empflix", "porntrex", "sxyprn", "daftsex", "avgle", "jable"
     )
 
+    /**
+     * High-signal adult tube / cam site markers for Accessibility screen scans.
+     * These catch sites like Pornhub / XVideos / XNXX (video tubes), not YouTube.
+     */
+    val SCREEN_MARKERS: List<String> = listOf(
+        "pornhub.com", "pornhub.org", "xvideos.com", "xnxx.com", "xhamster.com",
+        "redtube.com", "youporn.com", "tube8.com", "spankbang.com", "chaturbate.com",
+        "stripchat.com", "livejasmin.com", "bongacams.com", "cam4.com", "myfreecams.com",
+        "onlyfans.com", "fansly.com", "brazzers.com", "realitykings.com", "bangbros.com",
+        "nhentai.net", "rule34.xxx", "missav.com", "hqporner.com", "eporner.com",
+        "porntrex.com", "beeg.com", "erome.com", "motherless.com", "youjizz.com",
+        "daftsex.com", "sxyprn.com", "thisvid.com", "imagefap.com", "tnaflix.com",
+        "drtuber.com", "gotporn.com", "sunporno.com", "anyporn.com", "4tube.com",
+        "empflix.com", "pornmd.com", "theporndude.com", "mrdeepfakes.com", "hanime.tv",
+        "e-hentai.org", "exhentai.org", "javlibrary.com", "javdb.com", "jable.tv",
+        "avgle.com", "manyvids.com", "fancentro.com", "adultfriendfinder.com",
+        "pornhubpremium.com", "xhamsterlive.com", "xnxx.tv", "xvideos2.com"
+    )
+
     fun domains(context: Context? = null): Set<String> {
         cached.get()?.let { return it }
         val loaded = loadFromAssets(context) ?: FALLBACK
@@ -154,6 +173,28 @@ object AdultDomainList {
     fun isBlockedUrl(url: String, customBlocked: Set<String>, allowlist: Set<String>): Boolean {
         val host = extractHost(url) ?: return KEYWORDS.any { url.lowercase().contains(it) }
         return isBlockedHost(host, customBlocked, allowlist)
+    }
+
+    /**
+     * Fast scan of visible browser/app text for known adult tube domains.
+     * Returns the matched marker (e.g. pornhub.com) or null.
+     */
+    fun findAdultMarkerInText(text: String, customBlocked: Set<String>, allowlist: Set<String>): String? {
+        val t = text.lowercase()
+        if (t.isBlank()) return null
+        for (marker in SCREEN_MARKERS) {
+            if (t.contains(marker)) {
+                if (allowlist.any { marker == it || marker.endsWith(".$it") || it.endsWith(".$marker") }) {
+                    continue
+                }
+                return marker
+            }
+        }
+        for (custom in customBlocked) {
+            val c = custom.lowercase().removePrefix("www.")
+            if (c.length >= 4 && t.contains(c)) return c
+        }
+        return null
     }
 
     fun extractHost(urlOrHost: String): String? {

@@ -12,8 +12,8 @@ import com.guardianfilter.app.data.YoutubeAdultFilter
 /**
  * Primary enforcement for blacklist mode (works with any third-party VPN):
  * 1) Blocks selected apps (e.g. Instagram) immediately — Telegram stays usable.
- * 2) Scans browser UI for adult / blocked site URLs.
- * 3) Optionally filters adult / age-restricted content inside YouTube.
+ * 2) Scans browser/app UI for adult tube sites (Pornhub, XVideos, XNXX, …).
+ * 3) Optionally (off by default) filters adult-looking content inside YouTube app.
  */
 class AppGuardAccessibilityService : AccessibilityService() {
 
@@ -28,7 +28,6 @@ class AppGuardAccessibilityService : AccessibilityService() {
 
         if (prefs.isTemporarilyPaused()) return
 
-        // Block listed apps regardless of VPN (Instagram blocked, Telegram allowed).
         if (prefs.isPackageBlocked(pkg)) {
             if (lastBlockedPackage != pkg ||
                 event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -52,30 +51,28 @@ class AppGuardAccessibilityService : AccessibilityService() {
 
         val root = rootInActiveWindow ?: return
         try {
-            // YouTube adult / age-restricted filter (when YouTube app itself is allowed)
-            if (prefs.youtubeAdultFilter && YoutubeAdultFilter.isYoutubePackage(pkg)) {
-                val screen = collectText(root)
-                if (YoutubeAdultFilter.looksLikeAdultContent(screen)) {
-                    val now = System.currentTimeMillis()
-                    if (now - lastUrlBlockAt >= 1200) {
-                        lastUrlBlockAt = now
-                        prefs.bumpBlockEvent("web", "youtube-adult")
-                        showBlockOverlay(pkg, getString(R.string.block_reason_youtube))
-                        performGlobalAction(GLOBAL_ACTION_BACK)
-                    }
-                    return
-                }
+            val screen = collectText(root)
+            val custom = prefs.getCustomBlockedDomains()
+            val allow = prefs.getAllowlistDomains()
+
+            // Adult tube / cam sites first (not YouTube).
+            val marker = AdultDomainList.findAdultMarkerInText(screen, custom, allow)
+            if (marker != null) {
+                blockWeb(pkg, marker)
+                return
             }
 
-            val suspect =
-                findAdultUrl(root, prefs.getCustomBlockedDomains(), prefs.getAllowlistDomains())
-            if (suspect != null) {
-                val now = System.currentTimeMillis()
-                if (now - lastUrlBlockAt < 1200) return
-                lastUrlBlockAt = now
-                prefs.bumpBlockEvent("web", suspect)
-                showBlockOverlay(pkg, getString(R.string.block_reason_web, suspect))
-                performGlobalAction(GLOBAL_ACTION_BACK)
+            val urlHit = findAdultUrlInText(screen, custom, allow)
+            if (urlHit != null) {
+                blockWeb(pkg, urlHit)
+                return
+            }
+
+            // Optional YouTube-app-only heuristic (disabled by default).
+            if (prefs.youtubeAdultFilter && YoutubeAdultFilter.isYoutubePackage(pkg)) {
+                if (YoutubeAdultFilter.looksLikeAdultContent(screen)) {
+                    blockWeb(pkg, "youtube-adult", R.string.block_reason_youtube)
+                }
             }
         } finally {
             try {
@@ -85,55 +82,60 @@ class AppGuardAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun blockWeb(pkg: String, host: String, reasonRes: Int = R.string.block_reason_web) {
+        val now = System.currentTimeMillis()
+        if (now - lastUrlBlockAt < 900) return
+        lastUrlBlockAt = now
+        prefsBump(host)
+        val reason = if (reasonRes == R.string.block_reason_web) {
+            getString(R.string.block_reason_web, host)
+        } else {
+            getString(reasonRes)
+        }
+        showBlockOverlay(pkg, reason)
+        performGlobalAction(GLOBAL_ACTION_BACK)
+    }
+
+    private fun prefsBump(host: String) {
+        GuardianApp.instance.prefs.bumpBlockEvent("web", host)
+    }
+
     private fun collectText(node: AccessibilityNodeInfo): String {
-        val sb = StringBuilder()
-        fun walk(n: AccessibilityNodeInfo) {
+        val sb = StringBuilder(2048)
+        fun walk(n: AccessibilityNodeInfo, depth: Int) {
+            if (depth > 28 || sb.length > 12000) return
             n.text?.let { sb.append(it).append(' ') }
             n.contentDescription?.let { sb.append(it).append(' ') }
+            n.hintText?.let { sb.append(it).append(' ') }
+            n.viewIdResourceName?.let { sb.append(it).append(' ') }
             for (i in 0 until n.childCount) {
                 val c = n.getChild(i) ?: continue
-                walk(c)
-                // Do not recycle here — caller may still walk the same tree.
+                try {
+                    walk(c, depth + 1)
+                } finally {
+                    try {
+                        c.recycle()
+                    } catch (_: Exception) {
+                    }
+                }
             }
         }
-        walk(node)
+        walk(node, 0)
         return sb.toString()
     }
 
-    private fun findAdultUrl(
-        node: AccessibilityNodeInfo,
+    private fun findAdultUrlInText(
+        text: String,
         custom: Set<String>,
         allow: Set<String>
     ): String? {
-        val text = buildString {
-            node.text?.let { append(it).append(' ') }
-            node.contentDescription?.let { append(it).append(' ') }
-        }.lowercase()
-
         val urlRegex =
-            Regex("""https?://[^\s]+|www\.[a-z0-9.-]+\.[a-z]{2,}|(?:[a-z0-9-]+\.)+(?:com|net|org|xxx|tv|io|co|app)(?:/[^\s]*)?""")
-        urlRegex.findAll(text).forEach { match ->
-            val candidate = match.value
+            Regex("""https?://[^\s]+|www\.[a-z0-9.-]+\.[a-z]{2,}|(?:[a-z0-9-]+\.)+(?:com|net|org|xxx|tv|io|co|app|me|cc|ru|to)(?:/[^\s]*)?""")
+        urlRegex.findAll(text.lowercase()).forEach { match ->
+            val candidate = match.value.trimEnd('.', ',', ')', ']', '"', '\'')
             if (AdultDomainList.isBlockedUrl(candidate, custom, allow)) {
                 return AdultDomainList.extractHost(candidate) ?: candidate
             }
-        }
-
-        AdultDomainList.KEYWORDS.forEach { kw ->
-            if (text.contains(kw) && text.contains(".")) {
-                val host = AdultDomainList.extractHost(text) ?: return@forEach
-                if (AdultDomainList.isBlockedHost(host, custom, allow)) return host
-            }
-        }
-
-        for (i in 0 until node.childCount) {
-            val child = node.getChild(i) ?: continue
-            val found = findAdultUrl(child, custom, allow)
-            try {
-                child.recycle()
-            } catch (_: Exception) {
-            }
-            if (found != null) return found
         }
         return null
     }

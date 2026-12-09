@@ -69,6 +69,12 @@
             android:theme="@style/Theme.GuardianFilter" />
 
         <activity
+            android:name=".ui.ParentMoreActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.ParentPanelActivity"
+            android:theme="@style/Theme.GuardianFilter" />
+
+        <activity
             android:name=".ui.VpnConsentActivity"
             android:exported="false"
             android:excludeFromRecents="true"
