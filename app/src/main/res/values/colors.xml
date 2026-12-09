@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gf_ink">#0B1F33</color>
+    <color name="gf_sea">#145A7A</color>
+    <color name="gf_teal">#1F8A70</color>
+    <color name="gf_sand">#E7F0EA</color>
+    <color name="gf_foam">#F3FAF6</color>
+    <color name="gf_alert">#B23A48</color>
+    <color name="gf_white">#FFFFFF</color>
+    <color name="gf_muted">#5A6B76</color>
+</resources>

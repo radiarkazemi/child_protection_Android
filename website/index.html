@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guardian Filter — Download</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0b1f33;
+      --sea: #145a7a;
+      --teal: #1f8a70;
+      --foam: #f3faf6;
+      --sand: #e7f0ea;
+      --muted: #5a6b76;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #c5d9e8 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #dceee6 0%, transparent 50%),
+        var(--foam);
+      min-height: 100vh;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .shield {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #e7f0ea, #9fc4d4);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+    h1 {
+      font-family: Fraunces, serif;
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      margin: 18px 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.15rem;
+      line-height: 1.55;
+      max-width: 36rem;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      background: var(--sea);
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 16px 22px;
+      border-radius: 12px;
+    }
+    .cta:hover { background: #0f4862; }
+    .meta {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    section {
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid #c9d8cf;
+    }
+    h2 {
+      font-family: Fraunces, serif;
+      font-size: 1.45rem;
+      margin: 0 0 12px;
+    }
+    ol { padding-left: 1.2rem; line-height: 1.6; color: var(--muted); }
+    .shots {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+    .shots figure {
+      margin: 0;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #d5e3db;
+    }
+    .shots img { width: 100%; display: block; }
+    .shots figcaption {
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    code {
+      background: var(--sand);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <div class="shield" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5L12 2z" fill="#145A7A"/>
+          <path d="M10.5 14.5l-2.2-2.2 1.05-1.05 1.15 1.15 3.65-3.65 1.05 1.05-4.7 4.7z" fill="#1F8A70"/>
+        </svg>
+      </div>
+      <div>
+        <strong>Guardian Filter</strong>
+        <div style="color:var(--muted);font-size:0.95rem">Android parental controls</div>
+      </div>
+    </div>
+    <h1>Guardian Filter</h1>
+    <p class="lead">
+      Block adult websites and selected apps on Android 14. Parents unlock settings with a PIN
+      from a Quick Settings tile. Built for Samsung Galaxy A24 without wiping your phone.
+    </p>
+    <a class="cta" href="./GuardianFilter-1.0.0.apk" download>Download APK (v1.0.0)</a>
+    <p class="meta">
+      Package <code>com.guardianfilter.app</code> · ~6.6&nbsp;MB · debug-signed for sideload<br />
+      SHA-256: <code>0fa683d7a709e19a12edc476f86a22dac6e8b90feebc867661497561d86ddecb</code>
+    </p>
+
+    <section>
+      <h2>Install on Windows → phone</h2>
+      <ol>
+        <li>Enable USB debugging on the Galaxy A24.</li>
+        <li>Install Google Platform Tools on Windows.</li>
+        <li>Run <code>adb install -r GuardianFilter-1.0.0.apk</code>.</li>
+        <li>Set the parent PIN, save the recovery code, add the Quick Settings tile.</li>
+        <li>Start the web filter VPN, enable Accessibility, activate Device Admin.</li>
+      </ol>
+      <p class="meta">Full steps: see <code>docs/WINDOWS_INSTALL.md</code> in the source repository.</p>
+    </section>
+
+    <section>
+      <h2>Application screens</h2>
+      <div class="shots">
+        <figure>
+          <img src="./screenshots/01-setup.png" alt="Setup PIN screen" />
+          <figcaption>Parent PIN setup</figcaption>
+        </figure>
+        <figure>
+          <img src="./screenshots/02-parent-panel.png" alt="Parent panel" />
+          <figcaption>Parent panel</figcaption>
+        </figure>
+        <figure>
+          <img src="./screenshots/03-block-overlay.png" alt="Block overlay" />
+          <figcaption>Blocked content overlay</figcaption>
+        </figure>
+        <figure>
+          <img src="./screenshots/04-pin-gate.png" alt="PIN gate" />
+          <figcaption>Quick Settings PIN gate</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

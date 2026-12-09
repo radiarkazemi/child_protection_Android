@@ -1,0 +1,65 @@
+package com.guardianfilter.app.data
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AdultDomainListTest {
+    @Test
+    fun blocksKnownAdultHosts() {
+        assertTrue(
+            AdultDomainList.isBlockedHost("pornhub.com", emptySet(), emptySet())
+        )
+        assertTrue(
+            AdultDomainList.isBlockedHost("www.xvideos.com", emptySet(), emptySet())
+        )
+        assertTrue(
+            AdultDomainList.isBlockedHost("m.xnxx.com", emptySet(), emptySet())
+        )
+    }
+
+    @Test
+    fun allowsNormalSites() {
+        assertFalse(
+            AdultDomainList.isBlockedHost("google.com", emptySet(), emptySet())
+        )
+        assertFalse(
+            AdultDomainList.isBlockedHost("youtube.com", emptySet(), emptySet())
+        )
+        assertFalse(
+            AdultDomainList.isBlockedHost("samsung.com", emptySet(), emptySet())
+        )
+    }
+
+    @Test
+    fun respectsAllowlistAndCustomBlock() {
+        assertFalse(
+            AdultDomainList.isBlockedHost(
+                "pornhub.com",
+                emptySet(),
+                setOf("pornhub.com")
+            )
+        )
+        assertTrue(
+            AdultDomainList.isBlockedHost(
+                "bad.example.com",
+                setOf("bad.example.com"),
+                emptySet()
+            )
+        )
+    }
+
+    @Test
+    fun blocksUrls() {
+        assertTrue(
+            AdultDomainList.isBlockedUrl(
+                "https://www.pornhub.com/video/1",
+                emptySet(),
+                emptySet()
+            )
+        )
+        assertFalse(
+            AdultDomainList.isBlockedUrl("https://wikipedia.org/wiki/Test", emptySet(), emptySet())
+        )
+    }
+}

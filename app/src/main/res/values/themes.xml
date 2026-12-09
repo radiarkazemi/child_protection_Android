@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GuardianFilter" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/gf_sea</item>
+        <item name="colorPrimaryContainer">@color/gf_sand</item>
+        <item name="colorOnPrimary">@color/gf_white</item>
+        <item name="colorSecondary">@color/gf_teal</item>
+        <item name="colorOnSecondary">@color/gf_white</item>
+        <item name="android:statusBarColor">@color/gf_ink</item>
+        <item name="android:navigationBarColor">@color/gf_foam</item>
+        <item name="android:windowBackground">@drawable/bg_atmosphere</item>
+        <item name="materialButtonStyle">@style/Widget.Guardian.Button</item>
+    </style>
+
+    <style name="Theme.GuardianFilter.Overlay" parent="Theme.GuardianFilter">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowIsTranslucent">false</item>
+    </style>
+
+    <style name="Widget.Guardian.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">12dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="backgroundTint">@color/gf_sea</item>
+    </style>
+
+    <style name="Text.Guardian.Brand" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textColor">@color/gf_ink</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="Text.Guardian.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/gf_muted</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+    </style>
+</resources>

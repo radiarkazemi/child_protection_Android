@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Guardian Filter</string>
+    <string name="tile_label">Guardian Filter</string>
+    <string name="tile_content_description">Open Guardian Filter parent controls</string>
+    <string name="tile_subtitle_setup">Tap to set up</string>
+    <string name="tile_subtitle_on">Protection on</string>
+    <string name="tile_subtitle_paused">Paused</string>
+
+    <string name="channel_filter">Web filter</string>
+    <string name="channel_alerts">Protection alerts</string>
+
+    <string name="setup_title">Guardian Filter</string>
+    <string name="setup_subtitle">Create a parent PIN to manage website and app protections. Children will not see this app in the drawer after setup — use the Quick Settings tile.</string>
+    <string name="pin_label">Parent PIN (4–8 digits)</string>
+    <string name="pin_confirm_label">Confirm PIN</string>
+    <string name="continue_label">Continue</string>
+    <string name="pin_invalid">PIN must be 4 to 8 digits.</string>
+    <string name="pin_mismatch">PINs do not match.</string>
+    <string name="pin_wrong">Incorrect PIN.</string>
+    <string name="setup_complete_toast">Setup complete. Add the Guardian Filter Quick Settings tile, then enable Accessibility and VPN.</string>
+
+    <string name="recovery_title">Save your recovery code</string>
+    <string name="recovery_body">Write this code down and store it safely. You need it if you forget the parent PIN. It is shown only once.</string>
+    <string name="recovery_saved">I saved the code</string>
+
+    <string name="pin_gate_title">Parent access</string>
+    <string name="pin_gate_subtitle">Enter the parent PIN to manage Guardian Filter.</string>
+    <string name="unlock">Unlock</string>
+    <string name="forgot_pin">Forgot PIN?</string>
+    <string name="recover_pin_title">Recover with code</string>
+    <string name="recovery_code_label">Recovery code</string>
+    <string name="new_pin_label">New PIN</string>
+    <string name="reset_pin">Reset PIN</string>
+    <string name="pin_reset_ok">PIN reset. Use the new PIN to unlock.</string>
+    <string name="recovery_wrong">Recovery code is incorrect.</string>
+
+    <string name="parent_panel_title">Parent panel</string>
+    <string name="parent_panel_subtitle">All changes here require this PIN session. Protection stays identifiable as Guardian Filter in Android Settings.</string>
+    <string name="protection_toggles">Protection</string>
+    <string name="web_filter_switch">Block adult websites</string>
+    <string name="app_block_switch">Block selected apps</string>
+    <string name="manage">Manage</string>
+    <string name="blocked_apps">Choose apps to block</string>
+    <string name="web_filter_settings">Website filter list</string>
+    <string name="device_protection">Device protection setup</string>
+    <string name="enable_accessibility">Open Accessibility settings</string>
+    <string name="start_vpn">Start web filter VPN</string>
+    <string name="hide_launcher">Hide app drawer icon</string>
+    <string name="show_launcher">Show app drawer icon</string>
+    <string name="uninstall_help">Recovery &amp; uninstall help</string>
+    <string name="status_heading">Status</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="status_web">Adult web filter: %1$s</string>
+    <string name="status_apps">App blocking: %1$s</string>
+    <string name="status_blocked_count">Apps selected to block: %1$d</string>
+    <string name="status_web_blocks">Web blocks this device: %1$d</string>
+    <string name="status_app_blocks">App blocks this device: %1$d</string>
+    <string name="status_admin">Device policy role: %1$s</string>
+    <string name="role_device_owner">Device Owner (strongest)</string>
+    <string name="role_device_admin">Device Admin</string>
+    <string name="role_none">Not activated</string>
+    <string name="confirm_title">Confirm</string>
+    <string name="confirm_sensitive">This makes Guardian Filter easier for a child to find. Continue?</string>
+    <string name="launcher_shown">App drawer icon restored.</string>
+    <string name="launcher_hidden">App drawer icon hidden. Use the Quick Settings tile.</string>
+    <string name="vpn_permission_denied">VPN permission is required to filter websites, including when other apps try to use a VPN.</string>
+    <string name="vpn_notification_title">Guardian Filter is protecting this phone</string>
+    <string name="vpn_notification_text">Adult website filter is active</string>
+
+    <string name="blocked_apps_title">Apps to block</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+
+    <string name="web_filter_title">Website filter</string>
+    <string name="builtin_domain_count">Built-in adult domains: %1$d</string>
+    <string name="custom_domains_hint">Extra domains to block (one per line)</string>
+    <string name="allow_domains_hint">Always allow (one per line)</string>
+    <string name="test_url_hint">Test a URL or domain</string>
+    <string name="test_url">Test</string>
+    <string name="test_blocked">Blocked by Guardian Filter</string>
+    <string name="test_allowed">Allowed</string>
+
+    <string name="device_admin_guide_title">Device protection</string>
+    <string name="device_admin_description">Guardian Filter parental protections</string>
+    <string name="device_admin_explanation">Allow Guardian Filter to protect settings, resist uninstall without the parent PIN path, and (when Device Owner is granted) suspend blocked apps and lock the filter VPN.</string>
+    <string name="device_admin_enabled">Guardian Filter Device Admin enabled</string>
+    <string name="device_admin_disabled">Guardian Filter Device Admin disabled</string>
+    <string name="device_admin_disable_warning">Disabling Device Admin weakens parental protection. Enter the parent panel first if you intend to uninstall.</string>
+    <string name="activate_device_admin">Activate Device Admin</string>
+    <string name="device_owner_help">How Device Owner works (no reset without approval)</string>
+    <string name="copy_adb_command">Copy ADB Device Owner command</string>
+    <string name="copied">Copied</string>
+    <string name="admin_status_line">Current role: %1$s</string>
+    <string name="device_owner_title">Device Owner without factory reset</string>
+    <string name="device_owner_message">Android only allows Device Owner via ADB when no accounts are on the device, or via QR/NFC provisioning which normally wipes the phone.\n\nGuardian Filter will NEVER factory-reset this phone. Prefer Device Admin + Accessibility + the filter VPN first — that already blocks adult sites and selected apps.\n\nStrongest (optional) path on a spare/test phone: remove Google accounts, then run:\nadb shell dpm set-device-owner com.guardianfilter.app/.admin.GuardianDeviceAdminReceiver\n\nOnly factory-reset if you explicitly authorize wiping the Galaxy A24.</string>
+
+    <string name="guide_body">1) Activate Device Admin so Guardian Filter appears under Settings → Security.\n2) Enable Guardian Filter in Accessibility for app blocking and URL scanning.\n3) Start the web filter VPN (keep it on).\n4) Add the Guardian Filter tile in Quick Settings.\n\nDevice Owner is optional and must not wipe this phone without your approval.</string>
+
+    <string name="block_title">Blocked by Guardian Filter</string>
+    <string name="block_reason_generic">This content is restricted.</string>
+    <string name="block_reason_app">This app is restricted by a parent.</string>
+    <string name="block_reason_web">Adult website blocked: %1$s</string>
+    <string name="blocked_package_label">App: %1$s</string>
+    <string name="go_home">Go to Home</string>
+
+    <string name="accessibility_service_description">Guardian Filter watches which apps open and which websites appear in browsers so parents can block adult sites and selected apps — even if another VPN is used. It does not read your messages or passwords for any other purpose.</string>
+</resources>
