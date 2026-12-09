@@ -72,7 +72,7 @@ class ParentPanelActivity : AppCompatActivity() {
             confirmPinThen { showPauseDialog() }
         }
         findViewById<MaterialButton>(R.id.btnAllowRestricted).setOnClickListener {
-            openAppInfoForRestrictedSettings()
+            showSamsungRestrictedHelp()
         }
         findViewById<MaterialButton>(R.id.btnSetupAccessibility).setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -120,7 +120,7 @@ class ParentPanelActivity : AppCompatActivity() {
         Toast.makeText(this, R.string.protection_on_toast, Toast.LENGTH_SHORT).show()
         if (!SecurityStatus.isAccessibilityEnabled(this)) {
             updateSetupBanner()
-            openAppInfoForRestrictedSettings()
+            showSamsungRestrictedHelp()
         }
     }
 
@@ -210,7 +210,26 @@ class ParentPanelActivity : AppCompatActivity() {
                 data = Uri.fromParts("package", packageName, null)
             }
         )
-        Toast.makeText(this, R.string.allow_restricted_toast, Toast.LENGTH_LONG).show()
+    }
+
+    private fun showSamsungRestrictedHelp() {
+        val adb =
+            "adb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow"
+        AlertDialog.Builder(this)
+            .setTitle(R.string.samsung_no_dots_title)
+            .setMessage(R.string.samsung_no_dots_body)
+            .setPositiveButton(R.string.accessibility_short) { _, _ ->
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNeutralButton(R.string.copy_adb_restricted) { _, _ ->
+                val cm =
+                    getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                        as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("adb", adb))
+                Toast.makeText(this, R.string.adb_restricted_copied, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun confirmPinThen(action: () -> Unit) {

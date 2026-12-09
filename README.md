@@ -6,9 +6,9 @@ Blocks adult websites and parent-selected apps, protects settings with a parent 
 
 ## Download
 
-- Release APK: [`download/GuardianFilter-1.0.2-release.apk`](download/GuardianFilter-1.0.2-release.apk)
+- Release APK: [`download/GuardianFilter-1.0.3-release.apk`](download/GuardianFilter-1.0.3-release.apk)
 - Web download page: serve `website/` or use the raw GitHub link below.
-- SHA-256: `8e23d31322015315c84ffd13e8399ac06f08686b5163424448b10be1e38eb76c`
+- SHA-256: `7295ad306d8044860ec35b8a461b7c60bd44ccd4bc190c1ae7bac292e8f62000`
 
 ## Parent docs
 

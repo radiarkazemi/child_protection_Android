@@ -63,14 +63,16 @@ You should see `Success`.
 Default mode is **blacklist** (recommended with your own VPN like v2rayNG):
 
 1. Tap the power button until it shows **CONNECTED**.
-2. **Allow Accessibility (required on sideload):**
-   - In the app: tap **Allow restricted settings** → on the App info screen tap **⋮** → **Allow restricted settings**.
-   - Then **Enable Accessibility** → Installed apps → **Guardian Filter** → On.
-   - Or from PC (USB debugging on):
+2. **Allow Accessibility (required on sideload / Galaxy A24):**
+   - Many A24 / One UI builds **have no ⋮ menu** on App info. Do this instead:
+     1. **Settings → Accessibility → Installed apps → Guardian Filter → On**
+     2. When **App was denied access** appears, tap **Learn how to allow access** (not Close)
+     3. Turn **Allow restricted settings** on, then enable Guardian Filter again
+   - **Easiest (PC + USB debugging):**
      ```bat
      adb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow
      ```
-     Then enable Guardian Filter under Accessibility.
+     Then Accessibility → Installed apps → Guardian Filter → On.
 3. **Choose apps to block** → select Instagram (etc.), leave Telegram unchecked → Save.
 4. **View blocked site list** to browse adult domains; add extras under Website filter list.
 5. **Device protection setup** → Activate Device Admin.
@@ -104,7 +106,7 @@ adb shell dpm set-device-owner com.guardianfilter.app/.admin.GuardianDeviceAdmin
 ## Troubleshooting (One UI 6.1)
 
 - **VPN keeps stopping:** Disable battery restrictions for Guardian Filter under **Settings → Apps → Guardian Filter → Battery**.
-- **“Controlled by restricted setting” / cannot enable Accessibility:** App info → ⋮ → **Allow restricted settings**, or run `adb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow`.
+- **No ⋮ / cannot Allow restricted settings on A24:** Use Accessibility deny dialog → **Learn how to allow access**, or run `adb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow`.
 - **Accessibility turns off:** Re-enable after major One UI updates; keep “Restricted settings” allowed for the app if Android asks.
 - **Tile missing:** Edit Quick Settings and search for Guardian Filter.
 - **Cannot uninstall:** Disable Device Admin first from the Parent panel / Security settings after PIN authentication path (see recovery doc).

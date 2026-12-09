@@ -65,7 +65,11 @@
     <string name="allow_restricted_settings">1. Allow restricted settings</string>
     <string name="allow_restricted_short">Allow restricted</string>
     <string name="accessibility_short">Accessibility</string>
-    <string name="allow_restricted_toast">Tap ⋮ → Allow restricted settings</string>
+    <string name="allow_restricted_toast">Samsung A24 often has no ⋮ menu. Use Accessibility deny dialog → Learn how to allow access, or run the ADB unlock.</string>
+    <string name="samsung_no_dots_title">No ⋮ menu on Galaxy A24</string>
+    <string name="samsung_no_dots_body">1) Open Accessibility → Installed apps → Guardian Filter → turn On.\n2) When “App was denied access” appears, tap Learn how to allow access (not Close).\n3) Turn Allow restricted settings On.\n\nOr from a PC (USB debugging):\nadb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow\n\nThen enable Guardian Filter in Accessibility.</string>
+    <string name="copy_adb_restricted">Copy ADB unlock command</string>
+    <string name="adb_restricted_copied">ADB command copied</string>
     <string name="more_settings">Settings</string>
     <string name="pause_short">Pause</string>
     <string name="pause_toast_short">Paused %1$d min</string>
@@ -87,7 +91,7 @@
     <string name="youtube_blocked_toast">YouTube app added to the block list</string>
     <string name="youtube_missing_toast">YouTube is not installed on this phone</string>
     <string name="block_reason_youtube">Adult or age-restricted YouTube content was blocked</string>
-    <string name="samsung_accessibility_hint">1) App info → tap ⋮ → Allow restricted settings.\n2) Accessibility → Installed apps → Guardian Filter → On.\n\nPC fix: adb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow</string>
+    <string name="samsung_accessibility_hint">Galaxy A24: Accessibility → Guardian Filter → On → when denied, tap Learn how to allow access → Allow restricted settings.\n\nPC: adb shell appops set com.guardianfilter.app ACCESS_RESTRICTED_SETTINGS allow</string>
     <string name="add_tile_hint">Add the tile: swipe down twice → pencil (Edit) → find Guardian Filter → drag it into the grid next to Wi‑Fi / Mobile data.</string>
 
     <string name="channel_filter">Web filter</string>
