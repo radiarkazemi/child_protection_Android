@@ -30,7 +30,7 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## How protection works
 
-1. **Local VPN DNS filter** — sinkholes known adult domains (and custom parent domains).
+1. **Adult domain blocklist** — ~165k built-in adult sites plus keyword catch-alls (and custom parent domains).
 2. **Accessibility guard** — blocks selected apps and scans browser UI for adult URLs even when another VPN is used.
 3. **Device Admin** — identifiable in Settings; optional Device Owner for package suspension / stronger VPN lockdown **without** wiping unless you authorize it.
 
