@@ -9,41 +9,49 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@android:color/transparent"
+        android:background="@color/gf_foam"
         android:theme="@style/ThemeOverlay.Material3.Dark" />
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="ifContentScrolls"
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="@dimen/screen_pad"
+            android:paddingTop="12dp">
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchWebFilter"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:text="@string/web_filter_switch"
-                android:textColor="@color/gf_white" />
+                android:textColor="@color/gf_ink_strong" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchAppBlock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:text="@string/app_block_switch"
-                android:textColor="@color/gf_white" />
+                android:textColor="@color/gf_ink_strong" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchDnsVpn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:minHeight="48dp"
                 android:text="@string/dns_vpn_switch_short"
-                android:textColor="@color/gf_white" />
+                android:textColor="@color/gf_ink_strong" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStartVpn"
@@ -81,7 +89,8 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/device_protection" />
+                android:text="@string/device_protection"
+                android:textColor="@color/gf_ink_strong" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHideLauncher"
@@ -107,5 +116,5 @@
                 android:text="@string/uninstall_help"
                 android:textColor="#9EC6DE" />
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

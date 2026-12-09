@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.GuardianFilter" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#2BB0E0</item>
-        <item name="colorPrimaryContainer">#0E3A5C</item>
+        <item name="colorPrimary">@color/gf_sea</item>
+        <item name="colorPrimaryContainer">@color/gf_sand</item>
         <item name="colorOnPrimary">@color/gf_white</item>
         <item name="colorSecondary">@color/gf_teal</item>
         <item name="colorOnSecondary">@color/gf_white</item>
-        <item name="colorSurface">#0B2A44</item>
-        <item name="colorOnSurface">@color/gf_white</item>
+        <item name="colorSurface">@color/gf_foam</item>
+        <item name="colorOnSurface">@color/gf_ink_strong</item>
+        <item name="colorOnSurfaceVariant">@color/gf_muted</item>
         <item name="android:statusBarColor">#071525</item>
         <item name="android:navigationBarColor">#071525</item>
         <item name="android:windowBackground">@drawable/bg_home_dark</item>
+        <item name="android:textColorPrimary">@color/gf_ink_strong</item>
+        <item name="android:textColorSecondary">@color/gf_muted</item>
+        <item name="android:editTextColor">@color/gf_ink_strong</item>
+        <item name="android:textColorHint">@color/gf_muted</item>
         <item name="materialButtonStyle">@style/Widget.Guardian.Button</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
@@ -24,14 +29,15 @@
         <item name="cornerRadius">14dp</item>
         <item name="android:minHeight">48dp</item>
         <item name="backgroundTint">#1F8AB8</item>
+        <item name="android:textColor">@color/gf_white</item>
     </style>
 
     <style name="Text.Guardian.Brand" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="android:textColor">@color/gf_ink</item>
+        <item name="android:textColor">@color/gf_ink_strong</item>
         <item name="android:fontFamily">serif</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.02</item>
-        <item name="android:textSize">34sp</item>
+        <item name="android:textSize">32sp</item>
     </style>
 
     <style name="Text.Guardian.Body" parent="TextAppearance.Material3.BodyLarge">

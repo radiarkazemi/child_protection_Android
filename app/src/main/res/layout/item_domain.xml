@@ -10,7 +10,7 @@
         android:id="@+id/domainHost"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/gf_ink"
+        android:textColor="@color/gf_ink_strong"
         android:textSize="16sp"
         android:textStyle="bold" />
 

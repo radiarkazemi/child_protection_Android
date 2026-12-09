@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/gf_ink"
+    android:background="#071525"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="32dp">

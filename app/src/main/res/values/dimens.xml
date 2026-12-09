@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_pad">16dp</dimen>
+    <dimen name="sheet_pad">12dp</dimen>
+    <dimen name="power_outer">168dp</dimen>
+    <dimen name="power_mid">132dp</dimen>
+    <dimen name="power_btn">100dp</dimen>
+    <dimen name="power_icon">44dp</dimen>
+    <dimen name="power_status_size">18sp</dimen>
+    <dimen name="power_timer_size">24sp</dimen>
+    <dimen name="row_height">52dp</dimen>
+</resources>

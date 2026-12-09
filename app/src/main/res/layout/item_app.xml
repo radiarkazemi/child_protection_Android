@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
+    android:minHeight="56dp"
     android:orientation="horizontal"
     android:padding="12dp">
 
@@ -23,7 +24,7 @@
             android:id="@+id/appName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/gf_ink"
+            android:textColor="@color/gf_ink_strong"
             android:textStyle="bold" />
 
         <TextView
@@ -37,5 +38,6 @@
     <CheckBox
         android:id="@+id/appCheck"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:buttonTint="@color/gf_sea" />
 </LinearLayout>
