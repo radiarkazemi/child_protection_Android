@@ -15,3 +15,6 @@
 *.dex
 *.class
 .kotlin/
+*.jks
+keystore.properties
+app/guardian-release.jks
