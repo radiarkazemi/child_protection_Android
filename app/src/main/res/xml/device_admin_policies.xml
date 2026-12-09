@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No wipe-data: Guardian Filter never factory-resets without explicit parent authorization. -->
+    <uses-policies>
+        <force-lock />
+        <disable-camera />
+        <disable-keyguard-features />
+    </uses-policies>
+</device-admin>
