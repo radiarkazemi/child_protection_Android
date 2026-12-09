@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
+import com.guardianfilter.app.data.AdultDomainList
 import com.guardianfilter.app.data.Prefs
 import com.guardianfilter.app.util.LauncherHelper
 
@@ -18,6 +19,8 @@ class GuardianApp : Application() {
         createChannels()
         // Restore drawer access if an older build disabled the launcher activity.
         LauncherHelper.repair(this)
+        AdultDomainList.ensureLoaded(this)
+        ProtectionController.resumeIfNeeded(this)
     }
 
     private fun createChannels() {

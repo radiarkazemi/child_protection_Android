@@ -24,12 +24,14 @@ class AppGuardAccessibilityService : AccessibilityService() {
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName) return
 
-        if (prefs.appBlockEnabled && prefs.isPackageBlocked(pkg)) {
+        if (prefs.isTemporarilyPaused()) return
+
+        if (prefs.isPackageBlocked(pkg)) {
             if (lastBlockedPackage != pkg ||
                 event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
             ) {
                 lastBlockedPackage = pkg
-                prefs.bumpBlockEvent("app")
+                prefs.bumpBlockEvent("app", pkg)
                 showBlockOverlay(pkg, getString(com.guardianfilter.app.R.string.block_reason_app))
             }
             return
@@ -49,7 +51,7 @@ class AppGuardAccessibilityService : AccessibilityService() {
             val now = System.currentTimeMillis()
             if (now - lastUrlBlockAt < 1500) return
             lastUrlBlockAt = now
-            prefs.bumpBlockEvent("web")
+            prefs.bumpBlockEvent("web", suspect)
             showBlockOverlay(pkg, getString(com.guardianfilter.app.R.string.block_reason_web, suspect))
             // Best-effort: leave the offending app / page
             performGlobalAction(GLOBAL_ACTION_BACK)

@@ -1,87 +1,80 @@
 package com.guardianfilter.app.data
 
+import android.content.Context
+import java.util.concurrent.atomic.AtomicReference
+
 /**
  * Built-in adult / NSFW domain blocklist used by the local VPN DNS filter
  * and Accessibility URL scanner. Parents can extend via custom domains.
  */
 object AdultDomainList {
-    val DOMAINS: Set<String> = setOf(
-        "pornhub.com",
-        "www.pornhub.com",
-        "xvideos.com",
-        "www.xvideos.com",
-        "xnxx.com",
-        "www.xnxx.com",
-        "xhamster.com",
-        "www.xhamster.com",
-        "redtube.com",
-        "youporn.com",
-        "tube8.com",
-        "spankbang.com",
-        "chaturbate.com",
-        "onlyfans.com",
-        "www.onlyfans.com",
-        "porn.com",
-        "sex.com",
-        "xxx.com",
-        "brazzers.com",
-        "realitykings.com",
-        "bangbros.com",
-        "adultfriendfinder.com",
-        "ashleymadison.com",
-        "livejasmin.com",
-        "stripchat.com",
-        "cam4.com",
-        "manyvids.com",
-        "fansly.com",
-        "nhentai.net",
-        "rule34.xxx",
-        "gelbooru.com",
-        "e621.net",
-        "hentaihaven.xxx",
-        "javlibrary.com",
-        "missav.com",
-        "hqporner.com",
-        "eporner.com",
-        "porntrex.com",
-        "tnaflix.com",
-        "drtuber.com",
-        "beeg.com",
-        "nuvid.com",
-        "pornhd.com",
-        "sexy.com",
-        "erome.com",
-        "imagefap.com",
-        "motherless.com",
-        "xtube.com",
-        "pornmd.com",
-        "adultswim.com" // kept out — entertainment brand; do not add
-    ).filterNot { it == "adultswim.com" }.toSet()
+    private val cached = AtomicReference<Set<String>?>(null)
+
+    private val FALLBACK: Set<String> = setOf(
+        "pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "redtube.com",
+        "youporn.com", "tube8.com", "spankbang.com", "chaturbate.com", "onlyfans.com",
+        "fansly.com", "brazzers.com", "realitykings.com", "bangbros.com", "livejasmin.com",
+        "stripchat.com", "cam4.com", "manyvids.com", "nhentai.net", "rule34.xxx",
+        "gelbooru.com", "e621.net", "missav.com", "hqporner.com", "eporner.com",
+        "porntrex.com", "beeg.com", "erome.com", "motherless.com", "youjizz.com",
+        "daftsex.com", "sxyprn.com", "thisvid.com", "imagefap.com", "tnaflix.com",
+        "drtuber.com", "nuvid.com", "gotporn.com", "sunporno.com", "anyporn.com",
+        "4tube.com", "empflix.com", "porn.com", "sex.com", "xxx.com", "pornmd.com",
+        "theporndude.com", "mrdeepfakes.com", "hanime.tv", "hitomi.la", "e-hentai.org",
+        "exhentai.org", "javlibrary.com", "javdb.com", "jable.tv", "avgle.com"
+    )
 
     val KEYWORDS: Set<String> = setOf(
-        "porn",
-        "xxx",
-        "nsfw",
-        "hentai",
-        "onlyfans",
-        "xvideos",
-        "pornhub",
-        "xnxx",
-        "xhamster",
-        "nude",
-        "camgirl",
-        "escort"
+        "porn", "xxx", "nsfw", "hentai", "onlyfans", "xvideos", "pornhub", "xnxx",
+        "xhamster", "nude", "camgirl", "escort", "jav", "rule34", "fansly", "stripchat",
+        "chaturbate", "brazzers", "sexcam", "deepfake", "thot"
     )
+
+    fun domains(context: Context? = null): Set<String> {
+        cached.get()?.let { return it }
+        val loaded = loadFromAssets(context) ?: FALLBACK
+        cached.compareAndSet(null, loaded)
+        return cached.get() ?: loaded
+    }
+
+    /** Convenience for callers that already have Application context. */
+    val DOMAINS: Set<String>
+        get() = domains(null)
+
+    fun ensureLoaded(context: Context) {
+        domains(context.applicationContext)
+    }
+
+    private fun loadFromAssets(context: Context?): Set<String>? {
+        val ctx = context ?: try {
+            com.guardianfilter.app.GuardianApp.instance
+        } catch (_: Exception) {
+            null
+        } ?: return null
+        return try {
+            ctx.assets.open("adult_domains.txt").bufferedReader().useLines { lines ->
+                lines
+                    .map { it.trim().lowercase() }
+                    .filter { it.isNotBlank() && !it.startsWith("#") }
+                    .map { it.removePrefix("www.") }
+                    .filter { it.contains('.') && !it.contains(' ') }
+                    .toSet()
+            }.ifEmpty { null }
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     fun isBlockedHost(host: String, customBlocked: Set<String>, allowlist: Set<String>): Boolean {
         val h = host.lowercase().trim('.').removePrefix("www.")
         if (h.isBlank()) return false
         if (allowlist.any { matchesDomain(h, it) }) return false
         if (customBlocked.any { matchesDomain(h, it) }) return true
-        if (DOMAINS.any { matchesDomain(h, it) }) return true
-        // Keyword heuristic on host labels (conservative)
+        if (domains().any { matchesDomain(h, it) }) return true
         val labels = h.split('.')
-        return labels.any { label -> KEYWORDS.any { kw -> label == kw || label.startsWith("$kw-") } }
+        return labels.any { label ->
+            KEYWORDS.any { kw -> label == kw || label.startsWith("$kw-") || label.endsWith(kw) }
+        }
     }
 
     fun isBlockedUrl(url: String, customBlocked: Set<String>, allowlist: Set<String>): Boolean {

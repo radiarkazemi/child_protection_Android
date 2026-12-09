@@ -14,8 +14,12 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 
 class PinGateActivity : AppCompatActivity() {
-    private val mode: String by lazy {
-        intent.getStringExtra(EXTRA_MODE) ?: MODE_OPEN_PANEL
+    private fun resolveMode(): String {
+        intent.getStringExtra(EXTRA_MODE)?.let { return it }
+        return when (ProtectionController.pendingTileAction) {
+            ProtectionController.ACTION_TURN_OFF -> MODE_TURN_OFF
+            else -> MODE_OPEN_PANEL
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,6 +31,7 @@ class PinGateActivity : AppCompatActivity() {
             return
         }
 
+        val mode = resolveMode()
         setContentView(R.layout.activity_pin_gate)
 
         val subtitle = findViewById<TextView>(R.id.pinGateSubtitle)
@@ -54,6 +59,7 @@ class PinGateActivity : AppCompatActivity() {
                 pinInput.text = null
                 return@setOnClickListener
             }
+            ProtectionController.pendingTileAction = null
             when (mode) {
                 MODE_TURN_OFF -> {
                     ProtectionController.turnOff(this)
@@ -74,6 +80,7 @@ class PinGateActivity : AppCompatActivity() {
                 pinInput.text = null
                 return@setOnClickListener
             }
+            ProtectionController.pendingTileAction = null
             startActivity(Intent(this, ParentPanelActivity::class.java))
             finish()
         }

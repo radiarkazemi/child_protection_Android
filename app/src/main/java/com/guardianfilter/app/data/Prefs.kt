@@ -45,15 +45,41 @@ class Prefs(context: Context) {
 
     var webFilterEnabled: Boolean
         get() = plain.getBoolean(KEY_WEB_FILTER, true)
-        set(value) = plain.edit().putBoolean(KEY_WEB_FILTER, value).apply()
+        set(value) {
+            plain.edit().putBoolean(KEY_WEB_FILTER, value).commit()
+        }
 
     var appBlockEnabled: Boolean
         get() = plain.getBoolean(KEY_APP_BLOCK, true)
-        set(value) = plain.edit().putBoolean(KEY_APP_BLOCK, value).apply()
+        set(value) {
+            plain.edit().putBoolean(KEY_APP_BLOCK, value).commit()
+        }
 
     var vpnLockdownPreferred: Boolean
         get() = plain.getBoolean(KEY_VPN_LOCKDOWN, true)
         set(value) = plain.edit().putBoolean(KEY_VPN_LOCKDOWN, value).apply()
+
+    var pauseUntil: Long
+        get() = plain.getLong(KEY_PAUSE_UNTIL, 0L)
+        set(value) {
+            plain.edit().putLong(KEY_PAUSE_UNTIL, value).commit()
+        }
+
+    fun setProtectionFlags(web: Boolean, apps: Boolean) {
+        plain.edit()
+            .putBoolean(KEY_WEB_FILTER, web)
+            .putBoolean(KEY_APP_BLOCK, apps)
+            .commit()
+    }
+
+    fun isTemporarilyPaused(): Boolean {
+        val until = pauseUntil
+        return until > System.currentTimeMillis()
+    }
+
+    fun clearPause() {
+        plain.edit().putLong(KEY_PAUSE_UNTIL, 0L).commit()
+    }
 
     fun isPinSet(): Boolean = secure.contains(KEY_PIN_HASH)
 
@@ -85,8 +111,21 @@ class Prefs(context: Context) {
 
     fun resetPinWithRecovery(recoveryCode: String, newPin: String): Boolean {
         if (!verifyRecovery(recoveryCode)) return false
-        setPin(newPin)
+        changePin(newPin)
         return true
+    }
+
+    /** Change PIN while keeping the existing recovery code hash. */
+    fun changePin(newPin: String) {
+        require(newPin.length in 4..8 && newPin.all { it.isDigit() }) {
+            "PIN must be 4–8 digits"
+        }
+        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        val hash = hashPin(newPin, salt)
+        secure.edit()
+            .putString(KEY_PIN_HASH, hash)
+            .putString(KEY_PIN_SALT, salt.toHex())
+            .commit()
     }
 
     fun getBlockedPackages(): Set<String> =
@@ -97,7 +136,9 @@ class Prefs(context: Context) {
     }
 
     fun isPackageBlocked(packageName: String): Boolean =
-        appBlockEnabled && getBlockedPackages().contains(packageName)
+        !isTemporarilyPaused() &&
+            appBlockEnabled &&
+            getBlockedPackages().contains(packageName)
 
     fun getCustomBlockedDomains(): Set<String> =
         plain.getStringSet(KEY_CUSTOM_DOMAINS, emptySet())?.toSet() ?: emptySet()
@@ -113,15 +154,34 @@ class Prefs(context: Context) {
         plain.edit().putStringSet(KEY_ALLOW_DOMAINS, domains).apply()
     }
 
-    fun bumpBlockEvent(kind: String) {
+    fun bumpBlockEvent(kind: String, detail: String = "") {
         val key = "stat_$kind"
         plain.edit().putInt(key, plain.getInt(key, 0) + 1).apply()
         plain.edit().putLong(KEY_LAST_BLOCK_AT, System.currentTimeMillis()).apply()
+        if (detail.isNotBlank()) {
+            val line = "${System.currentTimeMillis()}|$kind|$detail"
+            val log = getBlockLog().toMutableList()
+            log.add(0, line)
+            while (log.size > 50) log.removeAt(log.lastIndex)
+            plain.edit().putString(KEY_BLOCK_LOG, log.joinToString("\n")).apply()
+        }
     }
 
     fun blockCount(kind: String): Int = plain.getInt("stat_$kind", 0)
 
     fun lastBlockAt(): Long = plain.getLong(KEY_LAST_BLOCK_AT, 0L)
+
+    fun getBlockLog(): List<String> =
+        plain.getString(KEY_BLOCK_LOG, "")
+            ?.lineSequence()
+            ?.map { it.trim() }
+            ?.filter { it.isNotBlank() }
+            ?.toList()
+            ?: emptyList()
+
+    fun clearBlockLog() {
+        plain.edit().remove(KEY_BLOCK_LOG).apply()
+    }
 
     private fun hashPin(pin: String, salt: ByteArray): String {
         val md = MessageDigest.getInstance("SHA-256")
@@ -172,5 +232,7 @@ class Prefs(context: Context) {
         private const val KEY_CUSTOM_DOMAINS = "custom_domains"
         private const val KEY_ALLOW_DOMAINS = "allow_domains"
         private const val KEY_LAST_BLOCK_AT = "last_block_at"
+        private const val KEY_PAUSE_UNTIL = "pause_until"
+        private const val KEY_BLOCK_LOG = "block_log"
     }
 }

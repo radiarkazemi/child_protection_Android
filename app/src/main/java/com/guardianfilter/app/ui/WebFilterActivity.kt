@@ -27,8 +27,9 @@ class WebFilterActivity : AppCompatActivity() {
         customInput.setText(prefs.getCustomBlockedDomains().sorted().joinToString("\n"))
         allowInput.setText(prefs.getAllowlistDomains().sorted().joinToString("\n"))
 
+        AdultDomainList.ensureLoaded(this)
         findViewById<TextView>(R.id.builtinCount).text =
-            getString(R.string.builtin_domain_count, AdultDomainList.DOMAINS.size)
+            getString(R.string.builtin_domain_count, AdultDomainList.domains(this).size)
 
         findViewById<MaterialButton>(R.id.btnSave).setOnClickListener {
             prefs.setCustomBlockedDomains(parseDomains(customInput.text.toString()))

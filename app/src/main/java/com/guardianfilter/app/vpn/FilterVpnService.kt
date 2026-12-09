@@ -15,7 +15,6 @@ import java.io.FileOutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
@@ -45,7 +44,7 @@ class FilterVpnService : VpnService() {
     private fun startFilter() {
         if (running.get()) return
         val prefs = GuardianApp.instance.prefs
-        if (!prefs.webFilterEnabled) {
+        if (!prefs.webFilterEnabled || prefs.isTemporarilyPaused()) {
             stopSelf()
             return
         }
@@ -144,6 +143,7 @@ class FilterVpnService : VpnService() {
             if (length <= dnsOffset + 12) continue
 
             if (dstPort == 53) {
+                if (!prefs.webFilterEnabled || prefs.isTemporarilyPaused()) continue
                 val qname = DnsHelper.readQueryName(packet, dnsOffset) ?: continue
                 val blocked = AdultDomainList.isBlockedHost(
                     qname,
@@ -151,7 +151,7 @@ class FilterVpnService : VpnService() {
                     prefs.getAllowlistDomains()
                 )
                 if (blocked) {
-                    prefs.bumpBlockEvent("web")
+                    prefs.bumpBlockEvent("web", qname)
                     val response = DnsHelper.buildNxDomainOrSinkhole(packet, length, ihl)
                     if (response != null) {
                         try {
@@ -207,10 +207,17 @@ class FilterVpnService : VpnService() {
         }
 
         fun stop(context: android.content.Context) {
-            val intent = Intent(context, FilterVpnService::class.java).apply {
-                action = ACTION_STOP
+            try {
+                val intent = Intent(context, FilterVpnService::class.java).apply {
+                    action = ACTION_STOP
+                }
+                context.startService(intent)
+            } catch (_: Exception) {
             }
-            context.startService(intent)
+            try {
+                context.stopService(Intent(context, FilterVpnService::class.java))
+            } catch (_: Exception) {
+            }
         }
 
         fun prepareIntent(context: android.content.Context): Intent? =

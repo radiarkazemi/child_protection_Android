@@ -17,11 +17,11 @@ import com.guardianfilter.app.ui.SetupActivity
  *
  * - Protection ON  → tile looks active; tap asks for parent PIN, then turns OFF
  * - Protection OFF → tile looks inactive; tap turns ON without PIN
- * - Not set up yet → opens setup
  */
 class GuardianTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
+        ProtectionController.resumeIfNeeded(this)
         updateTile()
     }
 
@@ -35,21 +35,22 @@ class GuardianTileService : TileService() {
 
         if (prefs == null || !prefs.setupComplete || !prefs.isPinSet()) {
             launchActivity(
-                Intent(this, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                Intent(this, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                requestCode = 10
             )
             return
         }
 
         if (ProtectionController.isProtectionOn(this)) {
-            // Turning OFF always requires the parent PIN
+            ProtectionController.pendingTileAction = ProtectionController.ACTION_TURN_OFF
             launchActivity(
                 Intent(this, PinGateActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     putExtra(PinGateActivity.EXTRA_MODE, PinGateActivity.MODE_TURN_OFF)
-                }
+                },
+                requestCode = 21
             )
         } else {
-            // Turning ON does not require PIN
             unlockAndRun {
                 ProtectionController.turnOn(this)
                 updateTile()
@@ -58,10 +59,10 @@ class GuardianTileService : TileService() {
         }
     }
 
-    private fun launchActivity(intent: Intent) {
+    private fun launchActivity(intent: Intent, requestCode: Int) {
         val pending = PendingIntent.getActivity(
             this,
-            intent.extras?.getString(PinGateActivity.EXTRA_MODE)?.hashCode() ?: 0,
+            requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -95,6 +96,7 @@ class GuardianTileService : TileService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = when {
                 prefs == null || !prefs.setupComplete -> getString(R.string.tile_subtitle_setup)
+                prefs.isTemporarilyPaused() -> getString(R.string.tile_subtitle_paused_timer)
                 on -> getString(R.string.tile_subtitle_on)
                 else -> getString(R.string.tile_subtitle_off)
             }

@@ -7,38 +7,26 @@ import org.junit.Test
 class AdultDomainListTest {
     @Test
     fun blocksKnownAdultHosts() {
-        assertTrue(
-            AdultDomainList.isBlockedHost("pornhub.com", emptySet(), emptySet())
-        )
-        assertTrue(
-            AdultDomainList.isBlockedHost("www.xvideos.com", emptySet(), emptySet())
-        )
-        assertTrue(
-            AdultDomainList.isBlockedHost("m.xnxx.com", emptySet(), emptySet())
-        )
+        assertTrue(AdultDomainList.isBlockedHost("pornhub.com", emptySet(), emptySet()))
+        assertTrue(AdultDomainList.isBlockedHost("www.xvideos.com", emptySet(), emptySet()))
+        assertTrue(AdultDomainList.isBlockedHost("m.xnxx.com", emptySet(), emptySet()))
+        assertTrue(AdultDomainList.isBlockedHost("onlyfans.com", emptySet(), emptySet()))
+        assertTrue(AdultDomainList.isBlockedHost("missav.com", emptySet(), emptySet()))
     }
 
     @Test
     fun allowsNormalSites() {
-        assertFalse(
-            AdultDomainList.isBlockedHost("google.com", emptySet(), emptySet())
-        )
-        assertFalse(
-            AdultDomainList.isBlockedHost("youtube.com", emptySet(), emptySet())
-        )
-        assertFalse(
-            AdultDomainList.isBlockedHost("samsung.com", emptySet(), emptySet())
-        )
+        assertFalse(AdultDomainList.isBlockedHost("google.com", emptySet(), emptySet()))
+        assertFalse(AdultDomainList.isBlockedHost("youtube.com", emptySet(), emptySet()))
+        assertFalse(AdultDomainList.isBlockedHost("samsung.com", emptySet(), emptySet()))
+        assertFalse(AdultDomainList.isBlockedHost("github.com", emptySet(), emptySet()))
+        assertFalse(AdultDomainList.isBlockedHost("wikipedia.org", emptySet(), emptySet()))
     }
 
     @Test
     fun respectsAllowlistAndCustomBlock() {
         assertFalse(
-            AdultDomainList.isBlockedHost(
-                "pornhub.com",
-                emptySet(),
-                setOf("pornhub.com")
-            )
+            AdultDomainList.isBlockedHost("pornhub.com", emptySet(), setOf("pornhub.com"))
         )
         assertTrue(
             AdultDomainList.isBlockedHost(
@@ -61,5 +49,10 @@ class AdultDomainListTest {
         assertFalse(
             AdultDomainList.isBlockedUrl("https://wikipedia.org/wiki/Test", emptySet(), emptySet())
         )
+    }
+
+    @Test
+    fun fallbackDomainSetIsLarge() {
+        assertTrue(AdultDomainList.DOMAINS.size >= 20)
     }
 }
